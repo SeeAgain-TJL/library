@@ -1,4 +1,4 @@
 export const featuredVerse = {
-  body: "行到水穷处，坐看云起时。",
-  source: "王维《终南别业》",
+  body: "潮平两岸阔，风正一帆悬。",
+  source: "王湾《次北固山下》",
 };

@@ -1,6 +1,13 @@
 "use client";
+
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  GalleryHorizontalEnd,
+  List,
+} from "lucide-react";
 import { BookPeek } from "./BookPeek";
 import type { BookSummary } from "@/lib/dal/books";
 import type { ShelfEntry } from "@/lib/dal/shelf";
@@ -18,25 +25,56 @@ export function Shelf({
   title?: string;
   entries: Record<string, ShelfEntry[]>;
 }) {
-  const [list, setList] = useState(false),
-    [open, setOpen] = useState<BookSummary | null>(null);
+  const [list, setList] = useState(false);
+  const [selection, select] = useState<{
+    book: BookSummary;
+    jacket: HTMLElement | null;
+  } | null>(null);
+  const rail = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ before: false, after: false });
+  useEffect(() => {
+    const row = rail.current;
+    if (!row || list) return;
+    function measure() {
+      if (!row) return;
+      const before = row.scrollLeft > 2;
+      const after = row.scrollWidth - row.clientWidth - row.scrollLeft > 2;
+      setEdges((old) =>
+        old.before === before && old.after === after ? old : { before, after },
+      );
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    row.addEventListener("scroll", measure, { passive: true });
+    measure();
+    return () => {
+      observer.disconnect();
+      row.removeEventListener("scroll", measure);
+    };
+  }, [list, books.length]);
+  function move(direction: number) {
+    const row = rail.current;
+    const bay = row?.firstElementChild;
+    if (row && bay)
+      row.scrollBy({
+        left: direction * bay.getBoundingClientRect().width,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+  }
   return (
-    <div
-      className="edition-shelf"
-      style={
-        {
-          "--shelf-count": Math.min(4, Math.max(1, books.length)),
-        } as CSSProperties
-      }
-    >
+    <div className="edition-shelf">
       <header className="shelf-heading">
         {title && <h2>{title}</h2>}
         {books.length > 0 && (
           <div className="shelf-switch" role="group" aria-label="馆藏视图">
             <button aria-pressed={!list} onClick={() => setList(false)}>
+              <GalleryHorizontalEnd size={15} />
               书架
             </button>
             <button aria-pressed={list} onClick={() => setList(true)}>
+              <List size={16} />
               目录
             </button>
           </div>
@@ -47,69 +85,117 @@ export function Shelf({
           {manage ? "书架还是空的。" : "这里暂时没有书籍。"}
         </p>
       ) : (
-        <ul className={list ? "edition-grid edition-list" : "edition-grid"}>
-          {books.map((book) => {
-            const href = bookPath(book.owner.username, book.slug);
-            function openBook(event: { preventDefault: () => void }) {
-              event.preventDefault();
-              setOpen(book);
+        <>
+          <ul
+            ref={rail}
+            className={
+              list ? "edition-grid edition-list" : "edition-grid print-rail"
             }
-            return (
-              <li
-                key={book.id}
-                className="edition-item"
-                style={{ "--binding": book.color } as CSSProperties}
-              >
-                <Link
-                  href={href}
-                  prefetch={false}
-                  className="edition-object"
-                  aria-label={`翻开《${book.title}》`}
-                  aria-haspopup="dialog"
-                  onNavigate={openBook}
+            style={{ "--occupied": Math.min(4, books.length) } as CSSProperties}
+          >
+            {books.map((book, index) => {
+              const href = bookPath(book.owner.username, book.slug);
+              function openBook(event: { preventDefault: () => void }) {
+                event.preventDefault();
+                select({
+                  book,
+                  jacket:
+                    rail.current?.children[index]?.querySelector<HTMLElement>(
+                      ".book-object",
+                    ) ?? null,
+                });
+              }
+              return (
+                <li
+                  key={book.id}
+                  className="edition-item"
+                  style={{ "--binding": book.color } as CSSProperties}
                 >
-                  <Cover book={book} />
-                </Link>
-                <div className="edition-info">
                   <Link
-                    className="edition-title"
                     href={href}
                     prefetch={false}
+                    className="edition-object"
+                    aria-label={`翻开《${book.title}》`}
+                    aria-haspopup="dialog"
                     onNavigate={openBook}
+                    onPointerMove={(e) => {
+                      if (e.pointerType !== "mouse") return;
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty(
+                        "--tilt",
+                        `${((e.clientX - rect.left) / rect.width - 0.5) * 16}deg`,
+                      );
+                    }}
+                    onPointerLeave={(e) =>
+                      e.currentTarget.style.removeProperty("--tilt")
+                    }
                   >
-                    {book.title}
-                  </Link>
-                  <div className="edition-meta">
-                    <span>
-                      {manage
-                        ? book.visibility === "private"
-                          ? "仅自己可见"
-                          : "公开"
-                        : book.owner.name}
-                    </span>
-                    <span>{book.noteCount} 篇</span>
-                    {manage && (
-                      <Link
-                        className="shelf-edit"
-                        href={editPath(book.id)}
-                        aria-label={`编辑《${book.title}》`}
-                      >
-                        编辑
-                      </Link>
+                    <Cover book={book} />
+                    {!list && (
+                      <span className="book-pocket" aria-hidden="true" />
                     )}
+                  </Link>
+                  <div className="edition-info">
+                    <Link
+                      className="edition-title"
+                      href={href}
+                      prefetch={false}
+                      aria-haspopup="dialog"
+                      onNavigate={openBook}
+                    >
+                      {book.title}
+                    </Link>
+                    <div className="edition-meta">
+                      <span>
+                        {manage
+                          ? book.visibility === "private"
+                            ? "仅自己可见"
+                            : "公开"
+                          : book.owner.name}
+                      </span>
+                      <span>{book.noteCount} 篇</span>
+                      {manage && (
+                        <Link
+                          className="shelf-edit"
+                          href={editPath(book.id)}
+                          aria-label={`编辑《${book.title}》`}
+                        >
+                          编辑
+                        </Link>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+          {!list && (edges.before || edges.after) && (
+            <div className="rail-paging">
+              <button
+                aria-label="向前浏览书架"
+                disabled={!edges.before}
+                onClick={() => move(-1)}
+              >
+                <ChevronLeft size={17} />
+              </button>
+              <button
+                aria-label="向后浏览书架"
+                disabled={!edges.after}
+                onClick={() => move(1)}
+              >
+                <ChevronRight size={17} />
+              </button>
+            </div>
+          )}
+        </>
       )}
-      {open && (
+      {selection && (
         <BookPeek
-          book={open}
+          book={selection.book}
+          jacket={selection.jacket}
           manage={manage}
-          entries={entries[open.id] ?? []}
-          onClose={() => setOpen(null)}
+          entries={entries[selection.book.id] ?? []}
+          onClose={() => select(null)}
         />
       )}
     </div>

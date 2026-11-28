@@ -1,60 +1,71 @@
-/* The reading room uses violet ink, pale apricot paper and mint book cloth. */
+/* Paper, lake blue and a spot of vermilion. */
 :root {
-  --paper: #fcfbff;
-  --ink: #302d48;
-  --muted: #66647a;
-  --hair: #e0dce9;
-  --accent: #6249b7;
-  --accent-hover: #4f379e;
+  --paper: #fffdf6;
+  --ink: #172e36;
+  --muted: #56686a;
+  --hair: #d5d9cb;
+  --accent: #12636b;
+  --accent-hover: #06464e;
   --rust: var(--accent);
-  --surface: #f1eff8;
-  --signal: #ede7ff;
+  --signal: #d5ede4;
+  --surface: #f3f2e8;
+  --vermilion: #ac3c25;
+  --butter: #ffdf7e;
 }
 body {
-  background: linear-gradient(145deg, #fbfbff, #fffcfa 50%, #faf9ff);
+  background: var(--paper);
+}
+::selection {
+  background: #ffe299;
+  color: #19373a;
 }
 .mast {
-  background: #fbfaff;
-  border-color: #e4dfef;
+  background: var(--paper);
+  border-color: var(--hair);
+}
+.mast-inner,
+.journal-home,
+.foot,
+.workspace {
+  width: min(1180px, 91%);
 }
 .mast-inner {
-  min-height: 72px;
+  min-height: 68px;
 }
 .mast .brand {
-  font-weight: 600;
-  color: #4d4084;
-  letter-spacing: 0.025em;
+  color: var(--ink);
+  font: 600 clamp(21px, 2.25vw, 31px)/1.1 var(--display);
+  letter-spacing: 0.035em;
 }
 .mast .desk-nav,
 .nav-track,
 .nav-label,
-.ribbon-login,
 .ribbon-arrow,
 .folio-controls,
 .folio-controls button,
 .sample-read,
 .contents-lines a,
 .note-pager,
-.note-pager a {
+.note-pager a,
+.shelf-switch button,
+.rail-paging,
+.rail-paging button {
   display: flex;
   align-items: center;
 }
 .mast .desk-nav {
-  gap: 12px;
+  gap: clamp(6px, 1.4vw, 20px);
 }
 .nav-track {
-  border-radius: 18px;
-  padding: 3px;
-  background: #eeebf5;
+  gap: 4px;
 }
 .mast .nav-track a {
   position: relative;
-  min-height: 40px;
-  border-radius: 15px;
-  padding: 0 15px;
-  text-decoration: none;
+  padding: 0 13px;
+  min-height: 44px;
+  color: var(--muted);
   font-size: 14px;
-  color: #615a76;
+  text-decoration: none;
 }
 .nav-label {
   position: relative;
@@ -63,200 +74,341 @@ body {
 }
 .nav-current {
   position: absolute;
-  inset: 0;
-  background: white;
-  box-shadow: 0 2px 6px #42306b1c;
-  border-radius: inherit;
+  inset: auto 11px 4px;
+  background: #eea942;
+  height: 3px;
+  border-radius: 100% 15% 80% 20%;
 }
-.mast .nav-track a[aria-current],
-.mast .nav-track a:hover {
-  color: #52349d;
+.mast .nav-track a:is(:hover, [aria-current]) {
+  color: var(--ink);
 }
-/* Uiverse cssbuttons-io / massive-mayfly-74: circle expands below the label. */
+/* Expanding circle from Uiverse's massive-mayfly-74 arrow button. */
 .mast .ribbon-login {
   isolation: isolate;
   position: relative;
-  border-radius: 22px;
-  height: 44px;
-  min-width: 85px;
-  gap: 8px;
-  padding: 0 12px 0 4px;
-  background: #ede7fb;
-  color: #4b328e;
+  min-height: 44px;
+  gap: 5px;
+  padding: 0 16px 0 5px;
+  background: #d7ede5;
+  border-radius: 40px;
   text-decoration: none;
-  font-weight: 600;
+  color: #184a47;
 }
 .ribbon-arrow {
-  width: 33px;
-  height: 33px;
+  width: 32px;
+  height: 32px;
   justify-content: center;
-  color: white;
   z-index: 1;
+  color: white;
 }
 .ribbon-login::before {
   content: "";
   position: absolute;
-  inset: 5px auto 5px 4px;
-  width: 33px;
-  background: #7051c6;
-  border-radius: 18px;
+  inset: 6px auto 6px 5px;
+  width: 32px;
+  border-radius: 26px;
+  background: var(--accent);
   transition: width 0.32s cubic-bezier(0.65, 0, 0.08, 1);
 }
 .ribbon-label {
   position: relative;
+  font-weight: 650;
 }
 .mast .ribbon-login:is(:hover, :focus-visible) {
   color: white;
   text-decoration: none;
 }
 .ribbon-login:is(:hover, :focus-visible)::before {
-  width: calc(100% - 8px);
+  width: calc(100% - 10px);
 }
 .canal-panorama {
-  border-radius: 18px 18px 7px 7px;
-  margin-top: 18px;
+  margin-top: clamp(14px, 2.1vw, 28px);
+  border-radius: 3px;
+  background: #dadcc8;
 }
 .panorama-image {
-  height: clamp(240px, 27vw, 390px);
+  height: clamp(250px, 25vw, 350px);
 }
 .panorama-image img {
-  object-position: 50% 21%;
+  object-position: 50% 56%;
+  transition: transform 1.2s cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+.panorama-image::after {
+  background: linear-gradient(
+    12deg,
+    #143e40b8 0%,
+    #1b424747 32%,
+    transparent 65%
+  );
+}
+.canal-panorama h1 {
+  bottom: clamp(22px, 3vw, 45px);
+  left: clamp(19px, 3.5vw, 52px);
+  font-size: clamp(26px, 3.1vw, 49px);
+  text-shadow: 0 1px 6px #14312a69;
+  letter-spacing: 0.05em;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .panorama-image:hover img {
+    transform: scale(1.025);
+  }
 }
 .desk-tools {
-  border: 0;
-  padding: 14px 16px;
-  background: #f3f0f9;
-  border-radius: 7px 7px 18px 18px;
-  margin-top: 3px;
+  padding: 16px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--hair);
+  background: transparent;
+  gap: 12px;
+}
+.writing-actions {
+  gap: 10px;
 }
 .desk-primary,
-.desk-secondary {
-  border-radius: 12px;
-}
-.desk-primary,
-.read-start,
+.desk-secondary,
 .workspace .btn,
+.read-start,
 #quick-write .btn {
-  background: #6950b6;
-  color: white;
+  min-height: 44px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.desk-primary,
+.workspace .btn,
+.read-start,
+#quick-write .btn,
+.pass-fields .ink-button {
+  color: #fffdfa;
+  background: var(--accent);
+}
+.desk-secondary {
+  color: #503d18;
+  background: #ffe5a3;
 }
 .desk-primary:hover,
-.workspace .btn:hover {
-  background: #503895;
-}
-.desk-secondary {
-  background: #e1f2e8;
-  color: #2d5a4e;
+.workspace .btn:hover,
+#quick-write .btn:hover {
+  background: var(--accent-hover);
 }
 .desk-secondary:hover {
-  background: #cce9dc;
+  background: #ffd16c;
 }
 .journal-search {
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px #ded8e8;
+  width: min(320px, 40%);
+  border: 1px solid #bdc9bf;
+  border-radius: 22px;
+  background: #fffef9;
+  box-shadow: none;
+}
+.journal-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #14697221;
+}
+.journal-search button {
+  border-radius: 50%;
+  color: var(--accent);
+}
+.edition-shelf {
+  margin: clamp(20px, 2.4vw, 36px) 0;
+  min-width: 0;
+}
+.shelf-heading {
+  margin-bottom: 14px;
+  align-items: center;
+}
+.shelf-heading h2 {
+  font-weight: 600;
+  font-size: clamp(24px, 2.3vw, 35px);
 }
 .shelf-switch {
-  background: #eeebf6;
-  border-radius: 12px;
-  padding: 3px;
+  gap: 3px;
+  border-bottom: 1px solid var(--hair);
 }
 .shelf-switch button {
-  min-height: 39px;
-  border-radius: 10px;
+  gap: 5px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 9px;
 }
 .shelf-switch button[aria-pressed="true"] {
-  background: #fff;
-  color: #5c42a6;
-  box-shadow: 0 1px 4px #3a266416;
+  color: var(--accent);
 }
 .shelf-switch button[aria-pressed="true"]::after {
-  display: none;
+  bottom: -1px;
+  left: 6px;
+  right: 6px;
 }
-/* A continuous shelf runs under the books. Each catalogue card is a paper label beneath its own bay. */
-.edition-shelf {
-  max-width: calc(var(--shelf-count) * 31rem);
-  margin-inline: auto;
+/* One continuous display ledge. Native scroll also brings keyboard-focused links into view. */
+.edition-grid.print-rail {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: max(210px, calc(100% / var(--occupied)));
+  gap: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #a9bfb6 transparent;
+  padding-bottom: 6px;
 }
-.edition-grid:not(.edition-list) {
-  grid-template-columns: repeat(
-    min(var(--shelf-count), var(--shelf-limit, 4)),
-    minmax(0, 1fr)
-  );
-  gap: 20px 0;
-  padding: 18px clamp(7px, 1.4vw, 20px) 13px;
-  border: 1px solid #e0d9ec;
-  border-radius: 20px;
-  background: #f1edf8;
-  box-shadow: inset 0 1px 0 white;
+.print-rail .edition-item {
+  scroll-snap-align: start;
+  background: #ecf1df;
 }
-.edition-grid:not(.edition-list) .edition-item {
-  position: relative;
-  --bay: #e5dcfa;
-  --edge: #b5a0cb;
-}
-.edition-grid:not(.edition-list) .edition-item:nth-child(4n + 2) {
-  --bay: #d9eee5;
-  --edge: #9abdad;
-}
-.edition-grid:not(.edition-list) .edition-item:nth-child(4n + 3) {
-  --bay: #f9e4d3;
-  --edge: #d3af93;
-}
-.edition-grid:not(.edition-list) .edition-item:nth-child(4n + 4) {
-  --bay: #dfebf7;
-  --edge: #a3b6d2;
-}
-.edition-grid:not(.edition-list) .edition-object {
+.print-rail .edition-object {
+  aspect-ratio: auto;
+  height: clamp(218px, 21vw, 270px);
+  max-height: none;
   border-radius: 0;
-  background:
-    radial-gradient(ellipse at 50% 15%, #ffffffa1, transparent 65%), var(--bay);
-  aspect-ratio: 1.27;
-  max-height: 250px;
-  isolation: isolate;
+  overflow: hidden;
   align-items: end;
-  padding-bottom: 14px;
-  box-shadow: inset 0 6px 14px #4d32550b;
+  padding: 15px 0 12px;
+  background: linear-gradient(165deg, #f5f4df 6%, #e9eed7 60%, #dae8d3);
 }
-.edition-grid:not(.edition-list) .edition-object::after {
+.print-rail .edition-object::after {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 11px;
-  background: linear-gradient(#fff4da 0 32%, #d7bba5 34%, #c3a995 85%, #a3897d);
-  box-shadow: 0 -1px 1px #7354481a;
+  inset: auto 0 0;
+  height: 10px;
+  background: linear-gradient(
+    to bottom,
+    #509087 0 32%,
+    #236967 33% 90%,
+    #185051 90%
+  );
+  box-shadow: 0 2px 5px #294e3e3d;
 }
-.edition-grid:not(.edition-list) .edition-item:first-child .edition-object {
-  border-top-left-radius: 9px;
+.print-rail .edition-item:nth-child(2n) .edition-object {
+  background: linear-gradient(165deg, #f1f4df, #e4edda 68%, #d9e8d6);
 }
-.edition-grid:not(.edition-list) .edition-item:last-child .edition-object {
-  border-top-right-radius: 9px;
+.print-rail .edition-object .book-object {
+  width: auto;
+  height: 84%;
+  max-width: 74%;
+  aspect-ratio: 0.735;
+  transform: perspective(800px) rotateY(-13deg) rotate(-3deg);
+  transform-origin: center bottom;
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.28, 1);
 }
-.edition-grid:not(.edition-list) .book-object {
-  width: 44%;
-  max-width: 142px;
+.print-rail .edition-item:nth-child(3n + 2) .book-object {
+  transform: perspective(800px) rotateY(-10deg) rotate(3deg);
 }
-.edition-grid:not(.edition-list) .edition-info {
-  padding: 8px 12px 5px;
+.print-rail .edition-item:nth-child(3n) .book-object {
+  transform: perspective(800px) rotateY(-16deg) rotate(-1deg);
 }
-.edition-grid:not(.edition-list) .edition-title {
-  font-size: clamp(17px, 1.55vw, 23px);
+.print-rail .edition-info {
+  position: relative;
+  padding: 13px clamp(12px, 1.7vw, 25px);
+  background: var(--paper);
+  border-bottom: 1px solid var(--hair);
+}
+.print-rail .edition-title {
+  font-size: clamp(18px, 1.55vw, 23px);
+  font-weight: 600;
 }
 .edition-meta .shelf-edit {
   margin-left: auto;
-  min-height: 36px;
+  color: var(--accent);
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  padding-inline: 10px;
-  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.edition-object:focus-visible {
+  outline-offset: -4px;
+  outline: 3px solid var(--accent);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .print-rail
+    .edition-item
+    .edition-object:is(:hover, :focus-visible)
+    .book-object {
+    transform: translateY(-9px) perspective(800px) rotateY(var(--tilt, 0deg))
+      rotate(0deg);
+  }
+  .print-rail .edition-object:hover .bound-front {
+    transform: none;
+  }
+}
+.rail-paging {
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 5px;
+}
+.rail-paging button {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  color: var(--accent);
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+}
+.rail-paging button:disabled {
+  opacity: 0.4;
+}
+/* Two-colour jackets: broad ink shapes, coloured cloth and a visible fore-edge. */
+.book-object .bound-pages {
+  transform: translate(4px, 2px);
+  box-shadow:
+    2px 4px 3px #3b46353d,
+    8px 10px 12px #253d2830;
+}
+.book-object .bound-title {
+  font-size: 13cqw;
+  left: 12%;
+  right: 7%;
+  top: 8%;
+  line-height: 1.21;
+  font-weight: 650;
+}
+.book-object[data-style="classic"] .bound-front {
+  background: color-mix(in srgb, var(--binding) 65%, #087f79);
+  color: #fff8d1;
+}
+.book-object[data-style="classic"] .jacket-print {
+  color: #ffc76d;
+  height: 70%;
+}
+.book-object[data-style="geometric"] .bound-front {
+  background: #ffdf88;
+  color: var(--book-deep);
+}
+.book-object[data-style="geometric"] .jacket-print {
+  background: var(--book-deep);
+  color: #ffc768;
+  height: 59%;
+}
+.book-object[data-style="minimal"] .bound-front {
+  background: color-mix(in srgb, var(--binding) 50%, #d66536);
+  color: #fff5de;
+}
+.book-object[data-style="minimal"] .jacket-print {
+  color: #ffd877;
+  height: 69%;
+}
 .edition-list .edition-object {
-  border-radius: 7px;
-  background: #e8e2f7;
+  background: #edf1e5;
+}
+.journal-notes {
+  margin-top: 30px;
+}
+.journal-notes .note-index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4%;
+}
+.journal-notes .note-index a {
+  gap: 12px;
+  padding: 14px 3px;
+  border-bottom: 1px solid var(--hair);
+}
+.journal-notes .note-index a:hover {
+  color: var(--accent);
+  background: #f1f4e6;
+}
+.journal-notes .note-index small {
+  color: var(--muted);
 }
 /* Open the same cover the reader pressed. A second sheet turns at the central gutter. */
 .folio-dialog {
@@ -574,123 +726,173 @@ body {
   }
 }
 /* A compact bookplate for authentication, using the bookshelf jackets. */
-.reader-pass {
-  max-width: 740px;
-  margin: clamp(30px, 6vh, 62px) auto;
+
+.folio-dialog[open] {
   display: grid;
-  grid-template-columns: minmax(165px, 0.69fr) minmax(0, 1.31fr);
-  border-radius: 22px;
-  background: white;
-  box-shadow:
-    0 14px 55px #52417813,
-    0 0 0 1px #ddd7e8;
+  place-items: safe center;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: 100%;
+  max-height: none;
+  padding: 16px;
+}
+.folio-dialog::backdrop {
+  background: #172e3682;
+  backdrop-filter: blur(3px);
+}
+.folio-frame {
+  width: min(744px, 100%);
+  margin: auto;
+  padding: 6px 6px 0;
+  background: #245456;
+  box-shadow: 0 20px 64px #152f374d;
+  animation: arrive-at-desk 0.5s ease both;
+}
+@keyframes arrive-at-desk {
+  from {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.03;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.folio-dialog[data-closing] .folio-frame {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.12s;
+}
+.book-flight {
+  position: fixed;
+  pointer-events: none;
+  transform-origin: top left;
+  opacity: 0;
+  z-index: 10;
+}
+.book-flight .book-object {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.opening-cover {
+  animation-delay: 0.32s;
+}
+.folio-leaf {
+  min-height: 340px;
+}
+.folio-endpaper {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 24px, #64877a25 24px 25px),
+    linear-gradient(90deg, #edf5e8 50%, #cedbcb);
+}
+.folio-controls button {
+  border-radius: 7px;
+  min-width: 74px;
+}
+.folio-controls button:not(:disabled):hover {
+  background: #ffffff1c;
+}
+.folio-close {
+  color: var(--ink);
+}
+.volume-intro {
+  border-color: #789d8b;
+  background: linear-gradient(
+    90deg,
+    #e9efde 0 49.7%,
+    #c7c3a6 50%,
+    #fffcf2 53%,
+    #fffdf8
+  );
+}
+/* A landscape tipped into the left side of a library card. */
+.reader-pass {
+  display: grid;
+  grid-template-columns: 0.78fr 1fr;
+  align-items: stretch;
+  max-width: 790px;
+  width: 90%;
+  margin: clamp(28px, 6vw, 85px) auto;
   overflow: hidden;
+  border: 1px solid #cccbb8;
+  border-radius: 5px;
+  background: #fffef8;
+  box-shadow:
+    0 4px 0 #eae5cf,
+    0 12px 32px #384d3411;
 }
 .pass-art {
   position: relative;
-  isolation: isolate;
+  min-width: 0;
+  background: #d5e2cf;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 17% 0%, #f0ecff, transparent 60%), #dcd4f3;
+  border-right: 1px solid var(--hair);
 }
-.pass-art::before {
-  content: "";
+.pass-art img {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0 27px,
-    #80759922 27px 28px
-  );
-  transform: rotate(-5deg) scale(1.2);
-}
-.pass-disc {
-  position: absolute;
-  width: 84%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  top: 14%;
-  left: -15%;
-  background: #f8d6af;
-}
-.pass-book {
-  position: absolute;
-  width: 49%;
-  top: 50%;
-  left: 50%;
-}
-.pass-book .book-object {
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% center;
 }
-.back-book {
-  transform: translate(-80%, -73%) rotate(-16deg);
-}
-.front-book {
-  transform: translate(-15%, -30%) rotate(12deg);
-}
-.pass-pencil {
+.pass-art::after {
+  content: "";
   position: absolute;
-  bottom: 20%;
-  left: 23%;
-  width: 5%;
-  height: 28%;
-  border-radius: 1px;
-  background: linear-gradient(
-    90deg,
-    #d78566 0 25%,
-    #ebb499 25% 70%,
-    #bf735b 70%
-  );
-  transform: rotate(25deg);
-  clip-path: polygon(50% 0, 100% 8%, 100% 100%, 0 100%, 0 8%);
+  inset: 12px;
+  border: 1px solid #fff9;
+  pointer-events: none;
 }
 .pass-fields {
+  padding: clamp(23px, 3vw, 42px);
   min-width: 0;
-  padding: clamp(22px, 3.2vw, 40px);
 }
 .pass-fields h1 {
+  font: 600 clamp(29px, 3vw, 40px)/1.2 var(--display);
   margin: 0 0 18px;
-  font: 500 clamp(30px, 3vw, 40px)/1.2 var(--display);
 }
 .pass-fields .signin-tabs {
-  border: 0;
-  background: #f0edf7;
-  padding: 4px;
-  border-radius: 13px;
+  display: flex;
   gap: 4px;
+  padding: 3px;
+  background: #f1f1e7;
+  border: 0;
+  border-radius: 8px;
 }
 .pass-fields .signin-tabs button {
-  border-radius: 10px;
-  min-height: 40px;
-  color: #665e77;
+  min-height: 44px;
+  flex: 1;
+  border-radius: 5px;
+  color: var(--muted);
 }
 .pass-fields .signin-tabs [aria-pressed="true"] {
-  background: #fff;
-  box-shadow: 0 1px 5px #4634581c;
-  color: #533a96;
+  background: white;
+  color: var(--accent);
+  box-shadow: 0 1px 4px #28443926;
 }
 .pass-fields .admit-fields {
-  gap: 12px;
-  margin: 17px 0 7px;
+  gap: 13px;
+  margin: 18px 0 6px;
 }
 .pass-fields input {
-  border: 1px solid #dcd7e5;
-  border-radius: 9px;
-  background: #fdfcff;
+  background: white;
+  border: 1px solid #bbc8bc;
+  border-radius: 6px;
   font-size: 16px;
 }
 .pass-fields .ink-button {
-  min-height: 45px;
   border: 0;
-  border-radius: 12px;
-  background: var(--accent);
-  color: #fff;
+  border-radius: 6px;
+  min-height: 46px;
   box-shadow: none;
 }
 .pass-fields .ink-button > span {
-  background: #ffffff20;
-  color: white;
-  border-radius: 8px;
+  color: inherit;
+  background: transparent;
 }
 .pass-fields .admit-switch {
   border: 0;
@@ -702,43 +904,56 @@ body {
   min-height: 44px;
   color: var(--accent);
 }
-@media (max-width: 840px) {
-  .edition-shelf {
-    --shelf-limit: 3;
-  }
+.clipping-form {
+  border-color: var(--hair);
+  border-left-color: #e0a349;
+  background: #fffef8;
+}
+.clipping-card {
+  background: #fffef8;
+  border-color: var(--hair);
+}
+.workspace .note-sheet {
+  background: #fffefb;
+  border-color: var(--hair);
 }
 @media (max-width: 620px) {
-  .edition-shelf {
-    --shelf-limit: 2;
+  .mast-inner,
+  .journal-home,
+  .foot,
+  .workspace {
+    width: calc(100% - 28px);
   }
   .mast-inner {
-    min-height: 60px;
+    min-height: 58px;
   }
   .mast .brand {
-    font-size: clamp(17px, 4.6vw, 22px);
+    font-size: clamp(18px, 4.9vw, 25px);
     white-space: nowrap;
+    letter-spacing: 0;
   }
-  .mast .desk-nav {
-    gap: 5px;
+  .mast .desk-nav,
+  .nav-track {
+    gap: 2px;
   }
   .mast .nav-track a {
-    min-height: 40px;
-    padding: 0 8px;
+    padding: 0 5px;
     font-size: 12px;
   }
-  .nav-label {
-    gap: 3px;
+  .nav-current {
+    left: 5px;
+    right: 5px;
   }
   .nav-label svg {
     display: none;
   }
   .mast .ribbon-login {
-    min-width: 51px;
-    padding: 0 8px;
-    justify-content: center;
-    background: #6c50b5;
-    color: white;
+    min-height: 44px;
     font-size: 12px;
+    padding: 0 9px;
+    gap: 0;
+    background: var(--accent);
+    color: white;
   }
   .ribbon-arrow,
   .ribbon-login::before {
@@ -748,56 +963,77 @@ body {
     margin-top: 10px;
   }
   .panorama-image {
-    height: clamp(182px, 51vw, 254px);
+    height: clamp(202px, 52vw, 285px);
+  }
+  .panorama-image img {
+    object-position: center 59%;
+  }
+  .canal-panorama h1 {
+    font-size: clamp(19px, 5.2vw, 28px);
+    bottom: 18px;
+    left: 14px;
+    letter-spacing: 0.015em;
   }
   .desk-tools {
     display: flex;
     flex-wrap: wrap;
-    gap: 9px;
-    padding: 10px;
+    gap: 8px;
+    padding: 11px 0;
   }
   .writing-actions {
     gap: 6px;
   }
   .desk-primary,
   .desk-secondary {
-    padding: 0 10px;
-    gap: 5px;
     font-size: 13px;
+    padding: 0 10px;
+    gap: 4px;
   }
   .journal-search {
-    flex: 1 1 118px;
-    width: auto;
+    flex: 1 1 130px;
     min-width: 0;
-    padding-left: 9px;
+    padding-left: 10px;
+    width: auto;
   }
   .journal-search input {
     font-size: 16px;
   }
-  .edition-grid:not(.edition-list) {
-    padding: 11px 7px 5px;
-    border-radius: 15px;
-    row-gap: 10px;
+  .journal-search button {
+    width: 35px;
   }
-  .edition-grid:not(.edition-list) .edition-object {
-    aspect-ratio: 1.13;
+  .edition-shelf {
+    margin: 21px 0;
   }
-  .edition-grid:not(.edition-list) .book-object {
-    width: 52%;
+  .edition-grid.print-rail {
+    grid-auto-columns: clamp(150px, 44vw, 215px);
   }
-  .edition-grid:not(.edition-list) .edition-info {
-    padding: 5px 5px 7px;
+  .print-rail .edition-object {
+    height: 178px;
   }
-  .edition-meta {
-    gap: 4px;
+  .print-rail .edition-object .book-object {
+    height: 85%;
   }
-  .edition-meta span + span:before {
-    margin-right: 4px;
+  .print-rail .edition-info {
+    padding: 9px 8px;
   }
-  .folio-dialog {
-    width: min(460px, 100%);
-    max-height: 92dvh;
+  .shelf-heading {
+    margin-bottom: 8px;
+  }
+  .shelf-switch button {
+    min-width: 45px;
+    padding: 0 6px;
+  }
+  .journal-notes .note-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journal-notes {
+    margin-top: 19px;
+  }
+  .folio-dialog[open] {
     padding: 10px;
+  }
+  .folio-frame {
+    width: min(450px, 100%);
   }
   .folio-spread {
     grid-template-columns: 11px 1fr;
@@ -811,50 +1047,28 @@ body {
   }
   .folio-leaf,
   .leaf-face {
-    padding: 33px 23px 20px;
+    min-height: 0;
+    padding: 38px 22px 24px;
   }
   .opening-cover,
   .turning-leaf {
     width: calc(100% - 11px);
   }
-  .folio-close {
-    right: 7px;
-    top: 6px;
-  }
   .reader-pass {
-    max-width: 420px;
-    margin: 18px auto 30px;
     display: block;
-    border-radius: 18px;
+    max-width: 420px;
+    width: calc(100% - 28px);
+    margin: 18px auto 28px;
   }
   .pass-art {
-    height: 82px;
-    background: linear-gradient(105deg, #e7e1fa, #dbefea);
+    height: clamp(76px, 24vw, 112px);
+    border-right: 0;
   }
-  .pass-disc {
-    width: 108px;
-    left: auto;
-    right: 15%;
-    top: -55%;
+  .pass-art img {
+    object-position: 50% 59%;
   }
-  .pass-book {
-    width: 62px;
-    left: auto;
-    right: 12%;
-  }
-  .back-book {
-    transform: translate(-80%, -51%) rotate(-16deg);
-  }
-  .front-book {
-    transform: translate(-15%, -38%) rotate(12deg);
-  }
-  .pass-pencil {
-    left: auto;
-    right: 48%;
-    height: 83%;
-    width: 6px;
-    bottom: 8%;
-    transform: rotate(57deg);
+  .pass-art::after {
+    inset: 7px;
   }
   .pass-fields {
     padding: 20px;
@@ -863,19 +1077,86 @@ body {
     flex-wrap: wrap;
   }
   .pass-fields .pair > label {
-    flex: 1 1 125px;
+    flex: 1 1 112px;
     min-width: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .opening-cover,
-  .turning-leaf {
+  .turning-leaf,
+  .book-flight {
     display: none;
   }
-  .ribbon-login::before {
-    transition: none;
-  }
+  .folio-frame,
   .pass-fields .admit-fields {
     animation: none;
+  }
+  .ribbon-login::before,
+  .panorama-image img,
+  .print-rail .book-object {
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+/* Cut-paper slip pockets stay on the rail when the jacket is in the reader's hand. */
+.print-rail .edition-object {
+  container-type: size;
+  isolation: isolate;
+}
+.print-rail .book-pocket {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  bottom: 10px;
+  left: 50%;
+  width: min(78%, 72cqh);
+  height: 25%;
+  transform: translateX(-50%);
+  filter: drop-shadow(2px 1px 2px #31453533);
+}
+.book-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    153deg,
+    #fbe8b9 10%,
+    #efcf98 56%,
+    #e9c488 57%,
+    #f1d59f 59%
+  );
+  clip-path: polygon(
+    0 14%,
+    9% 14%,
+    12% 28%,
+    70% 28%,
+    80% 2%,
+    100% 2%,
+    100% 100%,
+    0 100%
+  );
+  border-bottom: 2px solid #c8a16a;
+}
+.book-pocket::after {
+  content: "";
+  position: absolute;
+  inset: auto 8% 15% auto;
+  width: 16%;
+  height: 3px;
+  background: #b58b5e;
+  transform: rotate(-1deg);
+}
+.book-object[data-in-hand] {
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .print-rail
+    .edition-item
+    .edition-object:is(:hover, :focus-visible)
+    .book-object {
+    transform: translateY(-16px) perspective(800px) rotateY(var(--tilt, 0deg))
+      rotate(0deg);
   }
 }

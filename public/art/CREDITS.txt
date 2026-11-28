@@ -10,3 +10,7 @@ Canaletto, The Entrance to the Grand Canal, Venice. Public domain. Source scan 8
 https://commons.wikimedia.org/wiki/File:Canaletto_-_The_Entrance_to_the_Grand_Canal,_Venice_-_Google_Art_Project.jpg
 
 主展图以原始宽高比缩至 4096 像素宽。
+
+Auguste Renoir, Regatta at Argenteuil (1874). National Gallery of Art, Ailsa Mellon Bruce Collection, 1970.17.59. NGA Open Access, public domain. Source scan 13563 × 9581.
+https://www.nga.gov/artworks/52203-regatta-argenteuil
+https://api.nga.gov/iiif/bb8d8019-7d4b-4b27-8098-436ff7b1d3f6/full/4096,/0/default.jpg

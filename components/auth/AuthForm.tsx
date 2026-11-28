@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Cover } from "@/components/book/Cover";
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Eye, EyeOff, Mail, Smartphone } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
@@ -81,28 +81,13 @@ export default function AuthForm({
   return (
     <div className="reader-pass shell">
       <div className="pass-art" aria-hidden="true">
-        <span className="pass-disc" />
-        <div className="pass-book back-book">
-          <Cover
-            book={{
-              title: "摘抄",
-              color: "#46847a",
-              coverStyle: "minimal",
-              coverUrl: null,
-            }}
-          />
-        </div>
-        <div className="pass-book front-book">
-          <Cover
-            book={{
-              title: "随手记",
-              color: "#7459bd",
-              coverStyle: "geometric",
-              coverUrl: null,
-            }}
-          />
-        </div>
-        <span className="pass-pencil" />
+        <Image
+          src="/art/regatta-768.webp"
+          width={768}
+          height={542}
+          alt=""
+          unoptimized
+        />
       </div>
       <section className="pass-fields">
         <h1>{register ? "注册书房" : "登录书房"}</h1>
@@ -215,14 +200,14 @@ export default function AuthForm({
             </p>
           )}
           <button className="ink-button" disabled={busy}>
-            {busy ? "正在入馆…" : register ? "创建我的图书馆" : "登录书房"}
+            {busy ? "正在提交…" : register ? "创建我的图书馆" : "登录书房"}
             <span>
               <ArrowRight size={18} />
             </span>
           </button>
         </form>
         <p className="admit-switch">
-          <Link href={switchHref}>{register ? "返回登录" : "登记入馆"} ↗</Link>
+          <Link href={switchHref}>{register ? "返回登录" : "注册书房"} ↗</Link>
         </p>
       </section>
     </div>

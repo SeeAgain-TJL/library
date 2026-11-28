@@ -9,15 +9,15 @@ test("responsive gallery, search and book opening", async ({ page }) => {
   });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "行到水穷处，坐看云起时。", level: 1 }),
+    page.getByRole("heading", { name: "潮平两岸阔，风正一帆悬。", level: 1 }),
   ).toBeVisible();
   const picture = page
-    .getByRole("button", { name: "查看威尼斯 4K 原图" })
+    .getByRole("button", { name: "查看帆船赛 4K 原图" })
     .locator("img");
   await expect
     .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBe(768);
-  expect(art).toContain("/art/canal-768.webp");
+  expect(art).toContain("/art/regatta-768.webp");
   expect(art.some((path) => /4096|1536/.test(path))).toBe(false);
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(
@@ -193,7 +193,7 @@ test("author writes, uploads, shares, retracts; another account cannot read priv
 test("4K atlas detail, view switching and blind reading", async ({ page }) => {
   await page.goto("/");
 
-  await page.getByRole("button", { name: "查看威尼斯 4K 原图" }).click();
+  await page.getByRole("button", { name: "查看帆船赛 4K 原图" }).click();
   const view = page.getByRole("dialog");
   await expect(view).toBeVisible();
   await expect
@@ -254,7 +254,7 @@ test("mobile clipping, private collection and collecting the featured verse", as
   await page.goto("/");
   await page.getByRole("link", { name: "摘一句", exact: true }).click();
   await expect(page).toHaveURL(/\/login\?next=/);
-  await page.getByRole("link", { name: /登记入馆/ }).click();
+  await page.getByRole("link", { name: /注册书房/ }).click();
   await expect(page).toHaveURL(/\/register\?next=/);
   const phone = "138" + String(Date.now()).slice(-8);
   const password = "local-clipping-reader";
@@ -287,14 +287,14 @@ test("mobile clipping, private collection and collecting the featured verse", as
     ),
   ).toBe(true);
   await page.getByRole("button", { name: "退出" }).click();
-  await page.getByRole("button", { name: "查看威尼斯 4K 原图" }).click();
+  await page.getByRole("button", { name: "查看帆船赛 4K 原图" }).click();
   await page.getByRole("link", { name: "收藏这句" }).click();
   await page.getByLabel(/手机号/).fill(phone);
   await page.locator("#reader-password").fill(password);
   await page.getByRole("button", { name: "登录书房" }).click();
   await expect(page).toHaveURL(/\/library\/clippings\?from=verse$/);
-  await expect(form.getByLabel("句子")).toHaveValue("行到水穷处，坐看云起时。");
-  await expect(form.getByLabel(/出处/)).toHaveValue("王维《终南别业》");
+  await expect(form.getByLabel("句子")).toHaveValue("潮平两岸阔，风正一帆悬。");
+  await expect(form.getByLabel(/出处/)).toHaveValue("王湾《次北固山下》");
   await form.getByRole("button", { name: "存下这句" }).click();
   await expect(page.getByRole("blockquote")).toHaveCount(2);
   await page.goto("/");
@@ -327,4 +327,30 @@ test("book cover opens its contents before client scripts load", async ({
   } finally {
     await ctx.close();
   }
+});
+
+test("a narrow shelf scrolls to the next covers and leaves the slip pocket in place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const rail = page.locator(".print-rail");
+  await page.getByRole("button", { name: "向后浏览书架" }).click();
+  await expect
+    .poll(() => rail.evaluate((row) => row.scrollLeft))
+    .toBeGreaterThan(20);
+  const jacket = rail.getByRole("link", { name: /翻开《/ }).last();
+  await jacket.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(jacket.locator(".book-object")).toHaveAttribute(
+    "data-in-hand",
+    "",
+  );
+  await expect(jacket.locator(".book-pocket")).toBeAttached();
+  await page.keyboard.press("Escape");
+  await expect(jacket.locator(".book-object")).not.toHaveAttribute(
+    "data-in-hand",
+    "",
+  );
 });

@@ -1,5 +1,17 @@
 import type { BookSummary } from "@/lib/dal/books";
 export const plates = {
+  regatta: {
+    file: "regatta",
+    height: 2893,
+    title: "阿让特伊的帆船赛",
+    english: "Regatta at Argenteuil",
+    credit: "Auguste Renoir · 1874",
+    alt: "淡蓝色的塞纳河上，几面白帆掠过草岸，岸边有人驻足。",
+    spot: "白帆的倒影",
+    observation: "河面的短笔触把白帆拆成了几道细碎的光。",
+    x: 0.65,
+    y: 0.62,
+  },
   valley: {
     file: "valley",
     height: 2722,

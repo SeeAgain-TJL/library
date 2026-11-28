@@ -12,15 +12,20 @@ type Turn = { from: number; to: number; sequence: number };
 export function BookPeek({
   book,
   entries,
+  jacket,
   manage,
   onClose,
 }: {
   book: BookSummary;
   entries: ShelfEntry[];
+  jacket: HTMLElement | null;
   manage: boolean;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const flight = useRef<HTMLDivElement>(null);
+  const spread = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
   const gesture = useRef<{ x: number; y: number } | null>(null);
   const [turn, setTurn] = useState<Turn>({ from: 0, to: 0, sequence: 0 });
   const base = bookPath(book.owner.username, book.slug);
@@ -35,16 +40,72 @@ export function BookPeek({
         : { from: current.to, to: next, sequence: current.sequence + 1 };
     });
   }
+  // The duplicate travels in the dialog's top layer, between the actual jacket and the page.
+  function fly(reverse: boolean) {
+    const clone = flight.current;
+    const leaf = spread.current?.querySelector(".folio-leaf");
+    if (
+      !clone ||
+      !jacket ||
+      !leaf ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const a = jacket.getBoundingClientRect(),
+      b = leaf.getBoundingClientRect();
+    if (!a.width || !b.width) return;
+    Object.assign(clone.style, {
+      width: b.width + "px",
+      height: b.height + "px",
+      left: b.left + "px",
+      top: b.top + "px",
+    });
+    const small = {
+      transform:
+        "translate(" +
+        (a.left - b.left) +
+        "px," +
+        (a.top - b.top) +
+        "px) scale(" +
+        a.width / b.width +
+        "," +
+        a.height / b.height +
+        ")",
+      opacity: 1,
+    };
+    const large = { transform: "translate(0,0) scale(1)", opacity: 1 };
+    return clone.animate(reverse ? [large, small] : [small, large], {
+      duration: reverse ? 260 : 340,
+      easing: "cubic-bezier(.22,.72,.22,1)",
+    });
+  }
+  function closeBook() {
+    if (closing.current) return;
+    closing.current = true;
+    const motion = fly(true);
+    if (!motion) {
+      onClose();
+      return;
+    }
+    dialog.current?.setAttribute("data-closing", "");
+    motion.finished.then(onClose, onClose);
+  }
   useLayoutEffect(() => {
     const el = dialog.current!;
     const overflow = document.body.style.overflow;
     el.showModal();
     document.body.style.overflow = "hidden";
+    const trip = fly(false);
+    jacket?.setAttribute("data-in-hand", "");
     return () => {
+      trip?.cancel();
+      jacket?.removeAttribute("data-in-hand");
       el.close();
       document.body.style.overflow = overflow;
     };
-  }, []);
+    // The launch geometry belongs to this one selected book.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jacket]);
   return (
     <dialog
       ref={dialog}
@@ -52,10 +113,10 @@ export function BookPeek({
       aria-label={book.title}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        closeBook();
       }}
       onClick={(e) => {
-        if (e.target === dialog.current) onClose();
+        if (e.target === dialog.current) closeBook();
       }}
       onKeyDown={(e) => {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -65,14 +126,22 @@ export function BookPeek({
         }
       }}
     >
+      <div className="book-flight" ref={flight} aria-hidden="true">
+        <Cover book={book} />
+      </div>
       <div
         className="folio-frame"
         style={{ "--binding": book.color } as CSSProperties}
       >
-        <button className="folio-close" aria-label="合上预览" onClick={onClose}>
+        <button
+          className="folio-close"
+          aria-label="合上预览"
+          onClick={closeBook}
+        >
           <X size={18} />
         </button>
         <div
+          ref={spread}
           className="folio-spread"
           onTouchStart={(e) => {
             gesture.current =
