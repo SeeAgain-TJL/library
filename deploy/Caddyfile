@@ -1,0 +1,7 @@
+# Add this site block to the existing Caddy configuration (host service).
+library.tingjieli.shop {
+    request_body {
+        max_size 66MB
+    }
+    reverse_proxy 127.0.0.1:10001
+}

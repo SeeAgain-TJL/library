@@ -1,69 +1,115 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, BookmarkPlus, PenLine, Search, X } from "lucide-react";
+import { startQuickNote } from "@/app/library/_actions/notes";
+import {
+  listPublicBooks,
+  listRecentPublicNotes,
+  searchPublic,
+} from "@/lib/dal";
+import { bookPath } from "@/lib/routes";
+import { RandomNote } from "@/components/book/RandomNote";
+import Gallery from "@/components/book/Gallery";
+import { Catalogue } from "@/components/book/Catalogue";
 
-export default function Home() {
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const p = await searchParams;
+  const q = typeof p.q === "string" ? p.q.trim().slice(0, 100) : "";
+  const page =
+    typeof p.p === "string" && /^\d{1,6}$/.test(p.p)
+      ? Math.max(1, Number(p.p))
+      : 1;
+  const size = 24;
+  const [books, recent, hits] = await Promise.all([
+    q ? [] : listPublicBooks(size + 1, (page - 1) * size),
+    q ? [] : listRecentPublicNotes(6),
+    q ? searchPublic(q) : null,
+  ]);
+  const notes = hits?.notes ?? recent;
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <div className="journal-home shell">
+      {!q && page === 1 && <Gallery />}
+      <section id="catalogue" aria-label="公共馆藏">
+        <div className="desk-tools">
+          <div className="writing-actions">
+            <form action={startQuickNote}>
+              <button className="desk-primary">
+                <PenLine size={16} aria-hidden="true" />
+                写笔记
+              </button>
+            </form>
+            <Link href="/library/clippings" className="desk-secondary">
+              <BookmarkPlus size={16} aria-hidden="true" />
+              摘一句
+            </Link>
+          </div>
+          <form className="journal-search" action="/#catalogue" role="search">
+            <input
+              key={q}
+              type="search"
+              name="q"
+              defaultValue={q}
+              aria-label="搜索书籍与笔记"
+              maxLength={100}
+              placeholder="搜索书籍与笔记"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button aria-label="搜索">
+              <Search size={18} />
+            </button>
+          </form>
         </div>
-      </main>
+        {q && (
+          <p className="results-summary">
+            “{q}” · {hits?.books.length} 本书，{notes.length} 篇笔记{" "}
+            <Link href="/#catalogue">
+              <X size={14} />
+              清除搜索
+            </Link>
+          </p>
+        )}
+        <Catalogue
+          title={q ? "馆藏检索" : "公共馆藏"}
+          books={hits?.books ?? books.slice(0, size)}
+        />
+        {!q && (page > 1 || books.length > size) && (
+          <nav className="tools" aria-label="馆藏分页">
+            {page > 1 && <Link href={`/?p=${page - 1}#catalogue`}>上一页</Link>}{" "}
+            第 {page} 页{" "}
+            {books.length > size && (
+              <Link href={`/?p=${page + 1}#catalogue`}>下一页</Link>
+            )}
+          </nav>
+        )}
+      </section>
+      {notes.length > 0 && (
+        <section className="journal-notes" id="notes">
+          <header className="shelf-heading">
+            <h2>{q ? "匹配的笔记" : "最近的笔记"}</h2>
+            {!q && (
+              <RandomNote
+                paths={notes.map(
+                  (n) =>
+                    `${bookPath(n.authorUsername, n.bookSlug)}/notes/${n.id}`,
+                )}
+              />
+            )}
+          </header>
+          <div className="note-index">
+            {notes.map((n) => (
+              <Link
+                key={n.id}
+                href={`${bookPath(n.authorUsername, n.bookSlug)}/notes/${n.id}`}
+              >
+                <div>
+                  <small>{n.bookTitle}</small>
+                  <h3>{n.title}</h3>
+                  {"snippet" in n && <p>{n.snippet}</p>}
+                </div>
+                <ArrowUpRight size={17} />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

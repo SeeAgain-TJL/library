@@ -1,0 +1,28 @@
+[Unit]
+Description=The Living Library
+After=network.target
+
+[Service]
+Type=simple
+User=living-library
+Group=living-library
+WorkingDirectory=/opt/living-library
+EnvironmentFile=/root/library/shared/library.env
+Environment=PORT=10001
+Environment=DATABASE_PATH=/var/lib/living-library/data/library.sqlite
+Environment=STORAGE_PATH=/var/lib/living-library/uploads
+BindReadOnlyPaths=/root/library/current:/opt/living-library
+BindPaths=/root/library/shared/data:/var/lib/living-library/data /root/library/shared/uploads:/var/lib/living-library/uploads
+ExecStartPre=/opt/living-library/start.sh --migrate
+ExecStart=/opt/living-library/start.sh
+Restart=on-failure
+RestartSec=5s
+UMask=0027
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=tmpfs
+ProtectSystem=strict
+ReadWritePaths=/var/lib/living-library/data /var/lib/living-library/uploads
+
+[Install]
+WantedBy=multi-user.target

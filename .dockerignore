@@ -1,0 +1,12 @@
+.git
+.next
+node_modules
+data
+storage
+.env*
+*.sqlite*
+*.log
+*.pem
+*.key
+test-results
+playwright-report

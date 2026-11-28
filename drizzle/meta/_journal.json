@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795348297244,
+      "tag": "0000_late_dust",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795842584624,
+      "tag": "0001_swift_clint_barton",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795871062181,
+      "tag": "0002_private_clippings",
+      "breakpoints": true
+    }
+  ]
+}
