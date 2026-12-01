@@ -27,7 +27,7 @@ test("responsive gallery, search and book opening", async ({ page }) => {
   ).toBe(true);
   await page
     .locator("#catalogue")
-    .getByRole("link", { name: "天体与尺度", exact: true })
+    .getByRole("link", { name: "翻开《天体与尺度》", exact: true })
     .click();
   await expect(page.getByRole("heading", { name: "天体与尺度" })).toBeVisible();
   await page.goto("/");
@@ -242,9 +242,11 @@ test("4K atlas detail, view switching and blind reading", async ({ page }) => {
   await page.getByRole("link", { name: /上一篇/ }).click();
   await expect(page).toHaveURL(firstNote);
   await page.goto("/");
-  const beforeSwitch = await page.locator(".edition-grid > li").count();
+  const wall = page.locator("[data-archive-wall]");
+  const beforeSwitch = await wall.getByRole("link").count();
   await page.getByRole("button", { name: "目录", exact: true }).click();
-  await expect(page.locator(".edition-list li")).toHaveCount(beforeSwitch);
+  await expect(wall).toHaveAttribute("data-view", "list");
+  await expect(wall.getByRole("link")).toHaveCount(beforeSwitch);
   await page.getByRole("button", { name: "盲翻一页" }).click();
   await expect(page).toHaveURL(/\/notes\//);
 });
@@ -335,13 +337,13 @@ test("book cover opens its contents before client scripts load", async ({
   }
 });
 
-test("a narrow shelf scrolls to the next covers and leaves the slip pocket in place", async ({
+test("a narrow curved shelf scrolls, opens and restores the selected book", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const rail = page.locator(".print-rail");
+  const rail = page.locator('[data-course="books"] ul');
   await page.getByRole("button", { name: "向后浏览书架" }).click();
   await expect
     .poll(() => rail.evaluate((row) => row.scrollLeft))
@@ -353,7 +355,7 @@ test("a narrow shelf scrolls to the next covers and leaves the slip pocket in pl
     "data-in-hand",
     "",
   );
-  await expect(jacket.locator(".book-pocket")).toBeAttached();
+  await expect(jacket).toContainText("篇");
   await page.keyboard.press("Escape");
   await expect(jacket.locator(".book-object")).not.toHaveAttribute(
     "data-in-hand",
@@ -447,4 +449,35 @@ test("homepage capture carries guest text through login, survives a failed save,
   } finally {
     await guest.close();
   }
+});
+test("notebooks have real reading links on the curved wall and in its flat catalogue", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const notes = page.locator('[data-course="notes"]');
+  const links = notes.getByRole("link");
+  const paths = await links.evaluateAll((items) =>
+    items.map((el) => el.getAttribute("href")),
+  );
+  expect(paths.length).toBeGreaterThan(1);
+  expect(new Set(paths).size).toBe(paths.length);
+  await links.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(links.nth(1)).toBeFocused();
+  await links.nth(1).press("Enter");
+  await expect(page).toHaveURL(new URL(paths[1]!, origin).href);
+  await expect(page.locator("article h1")).toBeVisible();
+  await page.goBack();
+  await page.getByRole("button", { name: "目录", exact: true }).click();
+  expect(
+    await links.evaluateAll((items) =>
+      items.map((el) => el.getAttribute("href")),
+    ),
+  ).toEqual(paths);
+  await page.getByRole("button", { name: "书墙", exact: true }).click();
+  await expect(page.locator("[data-archive-wall]")).toHaveAttribute(
+    "data-view",
+    "wall",
+  );
 });

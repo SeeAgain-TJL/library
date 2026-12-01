@@ -6,7 +6,8 @@ import {
   searchPublic,
 } from "@/lib/dal";
 import { bookPath } from "@/lib/routes";
-import { RandomNote } from "@/components/book/RandomNote";
+import { ArchiveWall } from "@/components/book/wall/ArchiveWall";
+import { shelfEntries } from "@/lib/dal/shelf";
 import Gallery from "@/components/book/Gallery";
 import { Catalogue } from "@/components/book/Catalogue";
 
@@ -23,11 +24,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const size = 24;
   const [books, recent, hits, user] = await Promise.all([
     q ? [] : listPublicBooks(size + 1, (page - 1) * size),
-    q ? [] : listRecentPublicNotes(6),
+    q ? [] : listRecentPublicNotes(12),
     q ? searchPublic(q) : null,
     getCurrentUser(),
   ]);
-  const notes = hits?.notes ?? recent;
+  const pageBooks = books.slice(0, size);
   return (
     <div className="journal-home shell">
       {!q && page === 1 && (
@@ -63,17 +64,24 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <section id="catalogue" aria-label="公共馆藏">
         {q && (
           <p className="results-summary">
-            “{q}” · {hits?.books.length} 本书，{notes.length} 篇笔记{" "}
+            “{q}” · {hits?.books.length} 本书，{hits?.notes.length} 篇笔记{" "}
             <Link href="/#catalogue">
               <X size={14} />
               清除搜索
             </Link>
           </p>
         )}
-        <Catalogue
-          title={q ? "馆藏检索" : "公共馆藏"}
-          books={hits?.books ?? books.slice(0, size)}
-        />
+        {hits ? (
+          <Catalogue title="馆藏检索" books={hits.books} />
+        ) : (
+          <ArchiveWall
+            key={page}
+            books={pageBooks}
+            notes={recent}
+            entries={shelfEntries(pageBooks.map((b) => b.id))}
+            offset={(page - 1) * size}
+          />
+        )}
         {!q && (page > 1 || books.length > size) && (
           <nav className="tools" aria-label="馆藏分页">
             {page > 1 && <Link href={`/?p=${page - 1}#catalogue`}>上一页</Link>}{" "}
@@ -84,21 +92,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </nav>
         )}
       </section>
-      {notes.length > 0 && (
+      {hits && hits.notes.length > 0 && (
         <section className="journal-notes" id="notes">
           <header className="shelf-heading">
-            <h2>{q ? "匹配的笔记" : "最近的笔记"}</h2>
-            {!q && (
-              <RandomNote
-                paths={notes.map(
-                  (n) =>
-                    `${bookPath(n.authorUsername, n.bookSlug)}/notes/${n.id}`,
-                )}
-              />
-            )}
+            <h2>匹配的笔记</h2>
           </header>
           <div className="note-index">
-            {notes.map((n) => (
+            {hits.notes.map((n) => (
               <Link
                 key={n.id}
                 href={`${bookPath(n.authorUsername, n.bookSlug)}/notes/${n.id}`}
