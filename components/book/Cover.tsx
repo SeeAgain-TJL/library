@@ -65,7 +65,13 @@ function Print({ style }: { style: Jacket["coverStyle"] }) {
     </svg>
   );
 }
-export function Cover({ book }: { book: Jacket }) {
+export function Cover({
+  book,
+  leafTitle,
+}: {
+  book: Jacket;
+  leafTitle?: string;
+}) {
   const style = book.coverUrl
     ? "image"
     : book.coverStyle === "image"
@@ -78,7 +84,9 @@ export function Cover({ book }: { book: Jacket }) {
       style={{ "--binding": book.color } as CSSProperties}
       aria-hidden="true"
     >
-      <div className="bound-pages" />
+      <div className="bound-pages">
+        {leafTitle && <span className="arc-leaf-title">{leafTitle}</span>}
+      </div>
       <div
         className="bound-front"
         style={

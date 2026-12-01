@@ -191,26 +191,28 @@ export function Capture({
       data-inline={inline || undefined}
       aria-label="随手记录"
     >
-      <header className="paper-head">
-        <div>
-          <h2>随手记一笔</h2>
-          <span>
-            <LockKeyhole size={12} />
-            仅自己可见
-          </span>
-        </div>
-        <Mascot size={61} mood={saved ? "happy" : "idle"} />
-        {close && (
-          <button
-            type="button"
-            className="tool-x"
-            onClick={close}
-            aria-label="收起记录纸"
-          >
-            <X size={18} />
-          </button>
-        )}
-      </header>
+      {!inline && (
+        <header className="paper-head">
+          <div>
+            <h2>随手记一笔</h2>
+            <span>
+              <LockKeyhole size={12} />
+              仅自己可见
+            </span>
+          </div>
+          <Mascot size={61} mood={saved ? "happy" : "idle"} />
+          {close && (
+            <button
+              type="button"
+              className="tool-x"
+              onClick={close}
+              aria-label="收起记录纸"
+            >
+              <X size={18} />
+            </button>
+          )}
+        </header>
+      )}
       <div className="mode-row">
         <div className="capture-tabs" role="group" aria-label="记录类型">
           {(
@@ -229,8 +231,8 @@ export function Capture({
                 editor.current?.focus();
               }}
             >
-              <Icon size={15} />
-              {label}
+              {!inline && <Icon size={15} />}
+              {inline && key === "note" ? "写笔记" : label}
             </button>
           ))}
         </div>

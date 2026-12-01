@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookPlus, LibraryBig, Quote, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import {
   listPublicBooks,
   listRecentPublicNotes,
@@ -41,24 +41,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               inline
             />
           </div>
-          <div className="desk-routes">
-            <Link href="/library">
-              <LibraryBig size={18} />
-              我的笔记
-              <ArrowUpRight size={15} />
-            </Link>
-            <Link href="/library/clippings">
-              <Quote size={19} />
-              摘抄本
-              <ArrowUpRight size={15} />
-            </Link>
-            <Link href="/library/new">
-              <BookPlus size={19} />
-              装订新书
-              <ArrowUpRight size={15} />
-            </Link>
-          </div>
-          {user && <RecentWriting viewer={user.id} />}
+          {user && <RecentWriting viewer={user.id} compact />}
         </>
       )}
       <section id="catalogue" aria-label="公共馆藏">
@@ -79,7 +62,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             books={pageBooks}
             notes={recent}
             entries={shelfEntries(pageBooks.map((b) => b.id))}
-            offset={(page - 1) * size}
           />
         )}
         {!q && (page > 1 || books.length > size) && (

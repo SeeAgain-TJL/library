@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { LogIn, PenLine, Search } from "lucide-react";
+import { ArrowUpRight, PenLine, Search } from "lucide-react";
 import { openCapture, openSearch } from "@/lib/client/bus";
 import { SignOut } from "@/components/auth/SignOut";
 import { MascotMark } from "@/components/ui/Mascot";
@@ -66,7 +66,7 @@ export function TopBar({ viewer }: { viewer: Viewer }) {
           onClick={() => openSearch()}
         >
           <Search size={17} aria-hidden="true" />
-          <span className="search-trigger-text">搜笔记、书和句子</span>
+          <span className="search-trigger-text">搜索</span>
           <kbd>/</kbd>
         </button>
         <button
@@ -101,8 +101,7 @@ export function TopBar({ viewer }: { viewer: Viewer }) {
           </div>
         ) : (
           <Link href="/login" className="sticker sky login-link">
-            <LogIn size={16} aria-hidden="true" />
-            登录
+            登录 <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         )}
       </div>

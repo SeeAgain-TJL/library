@@ -258,8 +258,8 @@ test("mobile clipping, private collection and collecting the featured verse", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page
-    .locator(".desk-routes")
-    .getByRole("link", { name: "摘抄本", exact: true })
+    .getByRole("navigation", { name: "快捷导航" })
+    .getByRole("link", { name: "摘抄", exact: true })
     .click();
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByRole("link", { name: /注册书房/ }).click();
@@ -480,4 +480,39 @@ test("notebooks have real reading links on the curved wall and in its flat catal
     "data-view",
     "wall",
   );
+});
+
+test("the writing desk has no duplicate launch strip and keyboard focus opens the book from its jacket", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 830 });
+  await page.goto("/");
+  await expect(
+    page.getByRole("region", { name: "随手记录" }).getByLabel("快记正文"),
+  ).toBeVisible();
+  await expect(
+    page.locator("main").getByRole("link", { name: "装订新书" }),
+  ).toHaveCount(0);
+  await expect(
+    page.locator("header.topbar").getByRole("button", { name: "记一笔" }),
+  ).toHaveCount(0);
+  const jacket = page.locator(".arc-rail .arc-book").first();
+  await page.keyboard.press("Tab");
+  await jacket.focus();
+  await expect(jacket.locator(".arc-leaf-title")).not.toBeEmpty();
+  await jacket.press("Enter");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(jacket).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 710 });
+  await expect(
+    page
+      .getByRole("navigation", { name: "快捷导航" })
+      .getByRole("link", { name: "书房" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 });

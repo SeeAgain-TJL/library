@@ -3,9 +3,26 @@ import { ArrowUpRight, History } from "lucide-react";
 import { listOwnRecentNotes } from "@/lib/dal/desk";
 import { editNotePath } from "@/lib/routes";
 import { formatShortDate } from "@/lib/utils/format";
-export async function RecentWriting({ viewer }: { viewer: string }) {
-  const items = await listOwnRecentNotes(viewer);
+export async function RecentWriting({
+  viewer,
+  compact = false,
+}: {
+  viewer: string;
+  compact?: boolean;
+}) {
+  const items = await listOwnRecentNotes(viewer, compact ? 1 : 3);
   if (!items.length) return null;
+  if (compact) {
+    const last = items[0];
+    return (
+      <Link className="resume-line" href={editNotePath(last.bookId, last.id)}>
+        <History size={15} />
+        <span>接着写</span>
+        <strong>{last.title}</strong>
+        <ArrowUpRight size={14} />
+      </Link>
+    );
+  }
   return (
     <section className="recent-writing">
       <h2>

@@ -6,6 +6,7 @@ import {
   books,
   chapters,
   notes,
+  type CoverStyle,
   type NoteRow,
   type NoteStatus,
 } from "@/lib/db/schema/library";
@@ -266,6 +267,7 @@ export type RecentNote = {
   bookTitle: string;
   bookSlug: string;
   bookColor: string;
+  coverStyle: CoverStyle;
   authorUsername: string;
   authorName: string;
 };
@@ -281,6 +283,7 @@ export async function listRecentPublicNotes(limit = 8): Promise<RecentNote[]> {
       bookTitle: books.title,
       bookSlug: books.slug,
       bookColor: books.color,
+      coverStyle: books.coverStyle,
       authorUsername: user.username,
       authorName: user.name,
     })
