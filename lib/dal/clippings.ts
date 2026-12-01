@@ -20,6 +20,14 @@ export function listClippings(actor: string, page: number) {
     .offset((page - 1) * clippingPageSize);
 }
 
+export function findClipping(actor: string, id: string) {
+  return db
+    .select()
+    .from(clippings)
+    .where(and(eq(clippings.userId, actor), eq(clippings.id, id)))
+    .limit(1);
+}
+
 export async function storeClipping(
   actor: string,
   id: string,

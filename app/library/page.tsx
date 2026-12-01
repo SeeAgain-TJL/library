@@ -3,6 +3,7 @@ import { startQuickNote } from "./_actions/notes";
 import { requireUser } from "@/lib/auth/session";
 import { listBooksForOwner } from "@/lib/dal";
 import { Catalogue } from "@/components/book/Catalogue";
+import { RecentWriting } from "@/components/capture/RecentWriting";
 export default async function Library() {
   const u = await requireUser(),
     books = await listBooksForOwner(u.id);
@@ -28,7 +29,8 @@ export default async function Library() {
         <Link href="/library/settings">编辑个人资料</Link>
         <Link href={`/u/${u.username}`}>我的公开主页 ↗</Link>
       </div>
-      <Catalogue books={books} ownerId={u.id} />
+      <RecentWriting viewer={u.id} />
+      <Catalogue title="我的书架" books={books} ownerId={u.id} />
     </>
   );
 }

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BookmarkPlus, PenLine, Search, X } from "lucide-react";
-import { startQuickNote } from "@/app/library/_actions/notes";
+import { ArrowUpRight, BookPlus, LibraryBig, Quote, X } from "lucide-react";
 import {
   listPublicBooks,
   listRecentPublicNotes,
@@ -11,6 +10,9 @@ import { RandomNote } from "@/components/book/RandomNote";
 import Gallery from "@/components/book/Gallery";
 import { Catalogue } from "@/components/book/Catalogue";
 
+import { Capture } from "@/components/capture/Capture";
+import { RecentWriting } from "@/components/capture/RecentWriting";
+import { getCurrentUser } from "@/lib/auth/session";
 export default async function Home({ searchParams }: PageProps<"/">) {
   const p = await searchParams;
   const q = typeof p.q === "string" ? p.q.trim().slice(0, 100) : "";
@@ -19,44 +21,46 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       ? Math.max(1, Number(p.p))
       : 1;
   const size = 24;
-  const [books, recent, hits] = await Promise.all([
+  const [books, recent, hits, user] = await Promise.all([
     q ? [] : listPublicBooks(size + 1, (page - 1) * size),
     q ? [] : listRecentPublicNotes(6),
     q ? searchPublic(q) : null,
+    getCurrentUser(),
   ]);
   const notes = hits?.notes ?? recent;
   return (
     <div className="journal-home shell">
-      {!q && page === 1 && <Gallery />}
-      <section id="catalogue" aria-label="公共馆藏">
-        <div className="desk-tools">
-          <div className="writing-actions">
-            <form action={startQuickNote}>
-              <button className="desk-primary">
-                <PenLine size={16} aria-hidden="true" />
-                写笔记
-              </button>
-            </form>
-            <Link href="/library/clippings" className="desk-secondary">
-              <BookmarkPlus size={16} aria-hidden="true" />
-              摘一句
+      {!q && page === 1 && (
+        <>
+          <div className="studio-desk">
+            <Gallery />
+            <Capture
+              key={user?.id ?? "guest"}
+              viewer={user?.id ?? null}
+              inline
+            />
+          </div>
+          <div className="desk-routes">
+            <Link href="/library">
+              <LibraryBig size={18} />
+              我的笔记
+              <ArrowUpRight size={15} />
+            </Link>
+            <Link href="/library/clippings">
+              <Quote size={19} />
+              摘抄本
+              <ArrowUpRight size={15} />
+            </Link>
+            <Link href="/library/new">
+              <BookPlus size={19} />
+              装订新书
+              <ArrowUpRight size={15} />
             </Link>
           </div>
-          <form className="journal-search" action="/#catalogue" role="search">
-            <input
-              key={q}
-              type="search"
-              name="q"
-              defaultValue={q}
-              aria-label="搜索书籍与笔记"
-              maxLength={100}
-              placeholder="搜索书籍与笔记"
-            />
-            <button aria-label="搜索">
-              <Search size={18} />
-            </button>
-          </form>
-        </div>
+          {user && <RecentWriting viewer={user.id} />}
+        </>
+      )}
+      <section id="catalogue" aria-label="公共馆藏">
         {q && (
           <p className="results-summary">
             “{q}” · {hits?.books.length} 本书，{notes.length} 篇笔记{" "}

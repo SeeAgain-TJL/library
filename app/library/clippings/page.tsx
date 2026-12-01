@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { LockKeyhole, ChevronLeft } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
-import { listClippings, clippingPageSize } from "@/lib/dal/clippings";
+import {
+  findClipping,
+  listClippings,
+  clippingPageSize,
+} from "@/lib/dal/clippings";
 import {
   ClippingForm,
   ClippingCard,
@@ -20,7 +24,10 @@ export default async function Clippings({
   const user = await requireUser(
     base + (featured ? "?from=verse" : page > 1 ? `?p=${page}` : ""),
   );
-  const entries = await listClippings(user.id, page);
+  const entry = typeof p.entry === "string" ? p.entry : null;
+  const entries = entry
+    ? await findClipping(user.id, entry)
+    : await listClippings(user.id, page);
   return (
     <div className="clipping-desk">
       <Link className="clipping-back" href="/library">
@@ -34,7 +41,13 @@ export default async function Clippings({
           仅自己可见
         </span>
       </header>
-      {page === 1 && (
+      {entry && (
+        <Link className="clipping-back" href={base}>
+          查看全部摘句 ↗
+        </Link>
+      )}
+      {entry && !entries.length && <p>找不到这条摘句。</p>}
+      {!entry && page === 1 && (
         <ClippingForm
           key={featured ? "verse" : "blank"}
           initial={featured ? featuredVerse : undefined}

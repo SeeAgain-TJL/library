@@ -5,14 +5,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getNoteForViewer } from "@/lib/dal";
-import { bookPath } from "@/lib/routes";
+import { bookPath, editNotePath } from "@/lib/routes";
 import { renderMarkdown } from "@/lib/markdown";
 import Progress from "@/components/editor/Progress";
 export default async function Reading({
   params,
 }: PageProps<"/u/[username]/books/[slug]/notes/[noteId]">) {
   const { username, slug, noteId } = await params,
-    d = await getNoteForViewer(await getCurrentUser(), username, slug, noteId);
+    viewer = await getCurrentUser(),
+    d = await getNoteForViewer(viewer, username, slug, noteId);
   if (!d) notFound();
   const { body, headings } = renderMarkdown(d.note.content),
     base = bookPath(username, slug);
@@ -28,7 +29,7 @@ export default async function Reading({
       <h1>{d.note.title}</h1>
       <p>
         {d.book.owner.name}　·　{d.note.wordCount} 字　
-        {d.note.status === "draft" ? "草稿" : ""}
+        {d.note.status === "draft" ? "草稿" : ""} {viewer?.id === d.note.userId && <Link className="expand-note" href={editNotePath(d.note.bookId,noteId)}>编辑这篇 ↗</Link>}
       </p>
       {headings.length > 0 && (
         <details className="fold">

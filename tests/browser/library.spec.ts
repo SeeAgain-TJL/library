@@ -31,9 +31,12 @@ test("responsive gallery, search and book opening", async ({ page }) => {
     .click();
   await expect(page.getByRole("heading", { name: "天体与尺度" })).toBeVisible();
   await page.goto("/");
-  await page.getByRole("searchbox", { name: "搜索书籍与笔记" }).fill("负形");
   await page.getByRole("button", { name: "搜索", exact: true }).click();
-  await page.getByRole("link", { name: /用负形画一扇窗/ }).click();
+  await page.getByRole("searchbox", { name: "搜索书籍与笔记" }).fill("负形");
+  await page
+    .getByRole("dialog", { name: "搜索记录" })
+    .getByRole("link", { name: /用负形画一扇窗/ })
+    .click();
   await expect(
     page.getByRole("heading", { name: "暂时忘记窗框" }),
   ).toBeVisible();
@@ -252,7 +255,10 @@ test("mobile clipping, private collection and collecting the featured verse", as
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("link", { name: "摘一句", exact: true }).click();
+  await page
+    .locator(".desk-routes")
+    .getByRole("link", { name: "摘抄本", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByRole("link", { name: /注册书房/ }).click();
   await expect(page).toHaveURL(/\/register\?next=/);
@@ -298,7 +304,7 @@ test("mobile clipping, private collection and collecting the featured verse", as
   await form.getByRole("button", { name: "存下这句" }).click();
   await expect(page.getByRole("blockquote")).toHaveCount(2);
   await page.goto("/");
-  await page.getByRole("button", { name: "写笔记", exact: true }).click();
+  await page.getByRole("button", { name: "完整编辑器", exact: true }).click();
   await expect(page.getByLabel("笔记标题")).toBeVisible();
   await expect(
     page.getByRole("textbox", { name: "正文", exact: true }),
@@ -353,4 +359,92 @@ test("a narrow shelf scrolls to the next covers and leaves the slip pocket in pl
     "data-in-hand",
     "",
   );
+});
+test("homepage capture carries guest text through login, survives a failed save, and binds private images to the saved note", async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const body = page.getByRole("textbox", { name: "快记正文" });
+  await body.fill("风速观测手记");
+  await page.getByRole("button", { name: "登录保存" }).click();
+  await page.getByRole("link", { name: /注册书房/ }).click();
+  await expect(page).toHaveURL(/\/register\?next=/);
+  await page.getByLabel(/手机号/).fill("139" + String(Date.now()).slice(-8));
+  await page.locator("#reader-password").fill("local-studio-reader");
+  await page.getByRole("button", { name: /创建我的图书馆/ }).click();
+  await expect(body).toHaveValue("风速观测手记");
+  await body.evaluate((node) => {
+    const d = new DataTransfer();
+    d.items.add(
+      new File(
+        [Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0])],
+        "wind.png",
+        { type: "image/png" },
+      ),
+    );
+    node.dispatchEvent(
+      new ClipboardEvent("paste", {
+        clipboardData: d,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  });
+  await expect(body).toHaveValue(/api\/media\//);
+  const text = await body.inputValue(),
+    media = text.match(/\/api\/media\/[\w.]+/)![0];
+  let interrupted = false;
+  await page.route("**/*", (route) => {
+    if (
+      route.request().method() === "POST" &&
+      route.request().headers()["next-action"]
+    ) {
+      interrupted = true;
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.getByRole("button", { name: "存下来" }).click();
+  await expect(page.locator(".paper-message:visible")).not.toBeEmpty();
+  await expect(body).toHaveValue(text);
+  expect(interrupted).toBe(true);
+  await page.unroute("**/*");
+  await page.getByRole("button", { name: "存下来" }).click();
+  await page.getByRole("link", { name: "继续编辑" }).click();
+  await expect(
+    page.getByRole("textbox", { name: "正文", exact: true }),
+  ).toHaveValue(text);
+  await expect((await page.request.get(media)).status()).toBe(200);
+  const query = "/api/search?q=" + encodeURIComponent("风速观测手记");
+  expect(
+    (await (await page.request.get(query)).json()).items[0].href,
+  ).toContain("/edit");
+  await page.goto("/library");
+  await page.getByRole("button", { name: "记一笔", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "随手记一笔" });
+  await sheet.getByRole("button", { name: "摘句", exact: true }).click();
+  await sheet.getByRole("textbox", { name: "摘句正文" }).fill("风从纸上经过");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "记一笔", exact: true }).click();
+  await sheet.getByRole("button", { name: "摘句", exact: true }).click();
+  await expect(sheet.getByRole("textbox", { name: "摘句正文" })).toHaveValue(
+    "风从纸上经过",
+  );
+  await sheet.getByRole("button", { name: "存下来" }).click();
+  await sheet.getByRole("link", { name: "查看摘句" }).click();
+  await expect(page.getByRole("blockquote")).toHaveText("风从纸上经过");
+  await page.keyboard.press("/");
+  const finder = page.getByRole("dialog", { name: "搜索记录" });
+  await finder.getByRole("searchbox").fill("风从纸上经过");
+  await finder.getByRole("link", { name: /风从纸上经过/ }).click();
+  await expect(page).toHaveURL(/clippings\?entry=/);
+  const guest = await browser.newContext({ baseURL: origin });
+  try {
+    expect((await guest.request.get(media)).status()).toBe(404);
+    expect((await (await guest.request.get(query)).json()).items).toEqual([]);
+  } finally {
+    await guest.close();
+  }
 });

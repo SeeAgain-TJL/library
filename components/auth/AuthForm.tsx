@@ -17,7 +17,10 @@ export default function AuthForm({
     [error, setError] = useState(""),
     [shown, setShown] = useState(false);
   const dest =
-    next && /^\/library(?:\/|\?|#|$)/.test(next) && !next.includes("\\")
+    next &&
+    (/^\/library(?:\/|\?|#|$)/.test(next) ||
+      /^\/\?capture=[a-zA-Z0-9]{16}$/.test(next)) &&
+    !next.includes("\\")
       ? next
       : "/library";
   const switchHref =

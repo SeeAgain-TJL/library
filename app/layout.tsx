@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import "@fontsource/zcool-kuaile/400.css";
 import { ArrowUp } from "lucide-react";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -9,7 +9,11 @@ import "./globals.css";
 import "./journal.css";
 import "./reading-room.css";
 import { getCurrentUser } from "@/lib/auth/session";
-import { DeskNav } from "@/components/ui/DeskNav";
+import "./studio.css";
+import { TopBar } from "@/components/shell/TopBar";
+import { TabBar } from "@/components/shell/TabBar";
+import { DeskTools } from "@/components/shell/DeskTools";
+import { FxLayer } from "@/components/shell/FxLayer";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: {
@@ -26,15 +30,17 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip" href="#main">
           跳至正文
         </a>
-        <header className="mast">
-          <div className="shell mast-inner">
-            <Link href="/" className="brand" aria-label="知识图书馆首页">
-              知识图书馆
-            </Link>
-            <DeskNav signedIn={Boolean(user)} />
-          </div>
-        </header>
+        <TopBar
+          viewer={
+            user
+              ? { name: user.name, username: user.username, image: user.image }
+              : null
+          }
+        />
         <main id="main">{children}</main>
+        <TabBar />
+        <DeskTools key={user?.id ?? "guest"} viewer={user?.id ?? null} />
+        <FxLayer />
         <footer className="foot shell">
           <span>知识图书馆</span>
           <a href="#main">
