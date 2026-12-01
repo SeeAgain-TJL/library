@@ -148,18 +148,10 @@ export function ArchiveWall({
                 <small className="arc-imprint">VOL. {folio(i + offset)}</small>
                 <strong className="arc-list-title">{b.title}</strong>
                 <div className="arc-contents">
-                  {entries[b.id]?.length ? (
-                    <ol>
-                      {entries[b.id].slice(0, 2).map((item, j) => (
-                        <li key={item.id}>
-                          <i>{folio(j)}</i>
-                          <span>{item.title}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <span>{b.description || "还没有公开笔记"}</span>
-                  )}
+                  <span>
+                    {entries[b.id]?.[0]?.title ??
+                      (b.description || "还没有公开笔记")}
+                  </span>
                 </div>
                 <span className="arc-byline">{b.owner.name}</span>
                 <span className="arc-turn">

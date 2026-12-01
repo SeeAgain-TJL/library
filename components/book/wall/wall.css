@@ -586,24 +586,6 @@
   overflow: hidden;
   font: 600 clamp(14px, 1.2vw, 18px)/1.35 var(--display);
 }
-.arc-contents ol {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 6px;
-}
-.arc-contents li {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-}
-.arc-contents i {
-  font: 10px var(--mono);
-  color: #697869;
-  font-style: normal;
-}
-.arc-contents li span,
 .arc-contents > span {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -637,9 +619,6 @@
   }
 }
 @media (max-width: 480px) {
-  .arc-contents li:nth-child(n + 2) {
-    display: none;
-  }
   .arc-contents {
     font-size: 16px;
   }
