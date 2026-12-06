@@ -66,7 +66,11 @@ export function TopBar({ viewer }: { viewer: Viewer }) {
           onClick={() => openSearch()}
         >
           <Search size={17} aria-hidden="true" />
-          <span className="search-trigger-text">搜索</span>
+          <span className="search-trigger-text">
+            {path === "/" || path === "/login" || path === "/register"
+              ? "搜索书籍、笔记和句子"
+              : "搜索"}
+          </span>
           <kbd>/</kbd>
         </button>
         <button

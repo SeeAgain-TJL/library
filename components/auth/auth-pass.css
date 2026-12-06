@@ -1,0 +1,249 @@
+.grove-pass {
+  --pass-ink: var(--ink);
+  width: min(1160px, calc(100% - clamp(28px, 7vw, 108px)));
+  margin: clamp(20px, 4vh, 45px) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #adbfcc;
+  border-radius: 20px;
+  color: var(--pass-ink);
+  background: #f1f6fa;
+  box-shadow: 0 12px 44px -28px #294b6570;
+}
+.grove-pass-art {
+  background: #9cbfd6 url("/art/fuji-blue-hour.webp") 52% center / cover
+    no-repeat;
+}
+.grove-pass-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.grove-photo-info {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.grove-photo-info:hover {
+  background: #dfeaf2;
+  color: var(--ink);
+}
+.grove-pass-panel {
+  width: 100%;
+  align-self: center;
+  max-width: 660px;
+  margin: auto;
+  padding: clamp(24px, 3.8vw, 58px);
+}
+
+.grove-pass h1 {
+  font: 600 clamp(28px, 3.1vw, 48px)/1.22 var(--display);
+  margin: 0;
+}
+.grove-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 20px 0;
+  padding: 4px;
+  background: #dfeaf2;
+  border-radius: 11px;
+}
+.grove-tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  font-weight: 600;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.grove-tabs a[aria-current] {
+  color: var(--ink);
+  background: #f8fbff;
+  box-shadow: 0 1px 5px #254e3422;
+}
+.grove-form {
+  display: grid;
+  --field-gap: 13px;
+  --field-height: 73px;
+  min-height: calc(3 * (var(--field-height) + var(--field-gap)) + 48px);
+  grid-template-rows: repeat(2, minmax(var(--field-height), auto)) auto;
+  align-content: space-between;
+  gap: var(--field-gap);
+}
+.grove-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font: 600 14px/1.4 var(--sans);
+}
+.grove-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 47px;
+  border: 1px solid #9fb7c8;
+  border-radius: 9px;
+  background: #fbfdff;
+  color: var(--ink);
+  padding: 0 13px;
+  font: 400 16px/1.3 var(--sans);
+}
+.grove-field input:focus-visible {
+  outline: 2px solid #467fa4;
+  outline-offset: 1px;
+}
+.grove-secret {
+  position: relative;
+}
+.grove-secret input {
+  padding-right: 48px;
+}
+.grove-secret button {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  background: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+.grove-submit {
+  align-self: end;
+}
+.grove-form:not(:has(#reader-confirmation)) {
+  box-sizing: border-box;
+  padding-block: 12px;
+}
+.grove-form:has(#reader-confirmation) {
+  grid-template-rows: repeat(3, minmax(var(--field-height), auto)) auto;
+}
+.grove-submit p {
+  margin: 0 0 4px;
+  font: 13px/1.35 var(--sans);
+  color: #a03628;
+}
+.grove-submit p:empty {
+  margin: 0;
+}
+.grove-submit button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.grove-submit button:hover {
+  background: var(--accent-hover);
+}
+.grove-submit button:disabled {
+  opacity: 0.7;
+}
+body:has(.grove-pass) .topbar .search-trigger {
+  display: inline-flex;
+  min-height: 46px;
+  flex: 1 1 350px;
+  min-width: 0;
+  max-width: 520px;
+  justify-content: flex-start;
+  gap: 10px;
+  padding-inline: 15px;
+  border: 1px solid #acbfcc;
+  background: #eaf3f9;
+  color: var(--ink);
+}
+body:has(.grove-pass) .search-trigger-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body:has(.grove-pass) .search-trigger kbd {
+  margin-left: auto;
+}
+body:has(.grove-pass) .topbar :is(.brand, .sticker, .topnav) {
+  flex-shrink: 0;
+}
+@media (max-width: 720px) {
+  .grove-pass {
+    grid-template-columns: 1fr;
+    margin: 14px auto 20px;
+    max-width: 540px;
+  }
+  .grove-pass-art {
+    min-height: clamp(104px, 30vw, 160px);
+    background-position: center 37%;
+  }
+  .grove-pass-panel {
+    padding: 20px;
+  }
+  .grove-tabs {
+    margin: 13px 0;
+  }
+  .grove-form {
+    --field-gap: 10px;
+  }
+  .grove-pass h1 {
+    font-size: 29px;
+  }
+  body:has(.grove-pass) .topbar .search-trigger {
+    max-width: 280px;
+    min-height: 40px;
+    padding-inline: 11px;
+    flex-basis: 74px;
+  }
+  body:has(.grove-pass) .search-trigger-text {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  body:has(.grove-pass) .topbar .brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  body:has(.grove-pass) .topbar .brand svg {
+    width: 30px;
+  }
+  .grove-pass-panel {
+    padding: 16px;
+  }
+}
+
+/* Do not make search compete with a second link to the current access screen. */
+@media (max-width: 960px) {
+  body:has(.grove-pass) .topbar .login-link {
+    display: none;
+  }
+  body:has(.grove-pass) .topnav {
+    margin-inline: 0;
+  }
+  body:has(.grove-pass) .topnav a {
+    padding-inline: 8px;
+  }
+  body:has(.grove-pass) .search-trigger {
+    margin-left: auto;
+  }
+}
+@media (max-width: 720px) {
+  body:has(.grove-pass) .topbar .search-trigger {
+    flex: 1 1 auto;
+    max-width: 320px;
+    min-height: 44px;
+  }
+}

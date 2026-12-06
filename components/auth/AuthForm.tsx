@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
-import { useState, type FormEvent } from "react";
-import { ArrowRight, Eye, EyeOff, Mail, Smartphone } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowRight, Eye, EyeOff, Info } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
+import "./auth-pass.css";
 
 export default function AuthForm({
   register = false,
@@ -12,10 +12,10 @@ export default function AuthForm({
   register?: boolean;
   next?: string;
 }) {
-  const [method, setMethod] = useState<"phone" | "email">("phone"),
-    [busy, setBusy] = useState(false),
+  const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [shown, setShown] = useState(false);
+  const confirm = useRef<HTMLInputElement>(null);
   const dest =
     next &&
     (/^\/library(?:\/|\?|#|$)/.test(next) ||
@@ -23,44 +23,53 @@ export default function AuthForm({
     !next.includes("\\")
       ? next
       : "/library";
-  const switchHref =
-    (register ? "/login" : "/register") +
-    (dest === "/library" ? "" : `?next=${encodeURIComponent(dest)}`);
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const query = dest === "/library" ? "" : `?next=${encodeURIComponent(dest)}`;
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     if (busy) return;
+    const form = new FormData(e.currentTarget);
+    const account = String(form.get("account") ?? "").trim(),
+      password = String(form.get("password") ?? "");
+    const isEmail = account.includes("@");
+    const canonicalPhone = account
+      .replace(/[\s-]/g, "")
+      .replace(/^(?:\+86|0086)/, "");
+    if (
+      !(isEmail
+        ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account)
+        : /^1[3-9]\d{9}$/.test(canonicalPhone))
+    ) {
+      setError("请输入有效邮箱或 11 位中国大陆手机号。");
+      e.currentTarget
+        .querySelector<HTMLInputElement>("[name=account]")
+        ?.focus();
+      return;
+    }
+    if (register && password !== form.get("confirmation")) {
+      setError("两次密码不一致，请重新确认。");
+      confirm.current?.focus();
+      return;
+    }
     setBusy(true);
     setError("");
-    const f = new FormData(event.currentTarget);
-    const value = (k: string) => String(f.get(k) ?? "");
     try {
       let status: number;
-      if (method === "phone") {
-        const r = await fetch(
+      if (isEmail) {
+        const body = { email: account, password };
+        const response = register
+          ? await authClient.signUp.email({ ...body, name: "新读者" })
+          : await authClient.signIn.email(body);
+        status = response.error?.status ?? 200;
+      } else {
+        const response = await fetch(
           `/api/auth/${register ? "sign-up" : "sign-in"}/phone`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              phoneNumber: value("phone"),
-              password: value("password"),
-            }),
+            body: JSON.stringify({ phoneNumber: canonicalPhone, password }),
           },
         );
-        status = r.status;
-      } else {
-        const body = {
-          email: value("email").trim(),
-          password: value("password"),
-        };
-        const r = register
-          ? await authClient.signUp.email({
-              ...body,
-              name: value("name").trim(),
-              username: value("username"),
-            })
-          : await authClient.signIn.email(body);
-        status = r.error?.status ?? 200;
+        status = response.status;
       }
       if (status >= 200 && status < 300) {
         location.assign(dest);
@@ -70,10 +79,8 @@ export default function AuthForm({
         status === 429
           ? "尝试过于频繁，请稍后再试。"
           : register
-            ? method === "phone"
-              ? "注册失败。请检查号码是否已注册，以及密码长度。"
-              : "注册失败，请检查邮箱、用户名和密码。"
-            : `登录失败，请检查${method === "phone" ? "手机号" : "邮箱"}和密码。`,
+            ? "未能注册，请检查账号是否已使用，以及密码长度。"
+            : "登录失败，请检查账号和密码。",
       );
     } catch {
       setError("暂时无法连接，请重试。");
@@ -82,136 +89,111 @@ export default function AuthForm({
     }
   }
   return (
-    <div className="reader-pass shell">
-      <div className="pass-art" aria-hidden="true">
-        <Image
-          src="/art/regatta-768.webp"
-          width={768}
-          height={542}
-          alt=""
-          unoptimized
-        />
-      </div>
-      <section className="pass-fields">
-        <h1>{register ? "注册书房" : "登录书房"}</h1>
-        <div className="signin-tabs" aria-label="登录方式">
-          {(["phone", "email"] as const).map((m) => (
-            <button
-              type="button"
-              key={m}
-              aria-pressed={method === m}
-              disabled={busy}
-              onClick={() => {
-                if (method !== m) {
-                  setMethod(m);
-                  setError("");
-                  setShown(false);
-                }
-              }}
-            >
-              {m === "phone" ? <Smartphone size={16} /> : <Mail size={16} />}{" "}
-              {m === "phone" ? "手机号" : "邮箱"}
-            </button>
-          ))}
-        </div>
+    <div className="grove-pass">
+      <div
+        className="grove-pass-art"
+        role="img"
+        aria-label="富士山与河口湖日出摄影"
+      />
+      <section className="grove-pass-panel">
+        <header className="grove-pass-heading">
+          <h1>{register ? "注册书房" : "登录书房"}</h1>
+          <a
+            className="grove-photo-info"
+            href="/art/fuji-blue-hour-credits.txt"
+            target="_blank"
+            rel="noopener"
+            aria-label="查看照片的署名与授权（在新窗口打开）"
+          >
+            <Info size={16} aria-hidden="true" />
+          </a>
+        </header>
+        <nav className="grove-tabs" aria-label="读者账号">
+          <Link
+            href={"/login" + query}
+            scroll={false}
+            aria-current={!register ? "page" : undefined}
+            aria-label="返回登录"
+          >
+            登录
+          </Link>
+          <Link
+            href={"/register" + query}
+            scroll={false}
+            aria-current={register ? "page" : undefined}
+            aria-label="注册书房"
+          >
+            注册
+          </Link>
+        </nav>
         <form
-          className="form admit-fields"
-          key={method}
-          method="post"
+          key={register ? "register" : "login"}
           onSubmit={submit}
+          method="post"
+          className="grove-form"
+          onChange={() => {
+            if (error) setError("");
+          }}
         >
-          {method === "phone" ? (
-            <label>
-              手机号
-              <div className="admit-phone">
-                <span>+86</span>
-                <input
-                  name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel-national"
-                  pattern="1[3-9][0-9]{9}"
-                  maxLength={11}
-                  required
-                  placeholder="11 位中国大陆手机号"
-                />
-              </div>
-            </label>
-          ) : (
-            <>
-              {register && (
-                <div className="pair">
-                  <label>
-                    昵称
-                    <input
-                      name="name"
-                      autoComplete="nickname"
-                      maxLength={40}
-                      required
-                    />
-                  </label>
-                  <label>
-                    用户名
-                    <input
-                      name="username"
-                      autoComplete="username"
-                      pattern="[a-z0-9_]{3,30}"
-                      title="3–30 位小写字母、数字或下划线"
-                      placeholder="reader_name"
-                      required
-                    />
-                  </label>
-                </div>
-              )}
-              <label>
-                邮箱
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  required
-                />
-              </label>
-            </>
-          )}
-          <div>
+          <label className="grove-field" htmlFor="reader-account">
+            邮箱或手机号
+            <input
+              id="reader-account"
+              name="account"
+              type="text"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={254}
+              required
+              placeholder="邮箱 / 中国大陆手机号"
+            />
+          </label>
+          <div className="grove-field">
             <label htmlFor="reader-password">密码</label>
-            <div className="password-wrap">
+            <div className="grove-secret">
               <input
                 id="reader-password"
                 name="password"
                 type={shown ? "text" : "password"}
-                required
                 minLength={register ? 10 : 1}
                 maxLength={128}
                 autoComplete={register ? "new-password" : "current-password"}
-                placeholder={register ? "至少 10 个字符" : "输入密码"}
+                required
+                placeholder={register ? "至少 10 个字符" : "输入你的密码"}
               />
               <button
                 type="button"
                 aria-label={shown ? "隐藏密码" : "显示密码"}
                 onClick={() => setShown(!shown)}
               >
-                {shown ? <EyeOff size={18} /> : <Eye size={18} />}
+                {shown ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </div>
           </div>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
+          {register && (
+            <label className="grove-field" htmlFor="reader-confirmation">
+              确认密码
+              <input
+                ref={confirm}
+                id="reader-confirmation"
+                name="confirmation"
+                type={shown ? "text" : "password"}
+                autoComplete="new-password"
+                maxLength={128}
+                required
+                placeholder="再次输入密码"
+              />
+            </label>
           )}
-          <button className="ink-button" disabled={busy}>
-            {busy ? "正在提交…" : register ? "创建我的图书馆" : "登录书房"}
-            <span>
+          <div className="grove-submit">
+            <p role="alert">{error}</p>
+            <button type="submit" disabled={busy}>
+              {busy ? "正在提交…" : register ? "创建我的图书馆" : "登录书房"}
               <ArrowRight size={18} />
-            </span>
-          </button>
+            </button>
+          </div>
         </form>
-        <p className="admit-switch">
-          <Link href={switchHref}>{register ? "返回登录" : "注册书房"} ↗</Link>
-        </p>
       </section>
     </div>
   );

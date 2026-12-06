@@ -5,10 +5,6 @@ export default async function Register({
 }: PageProps<"/register">) {
   const { next } = await searchParams;
   return (
-    <AuthForm
-      register
-
-      next={typeof next === "string" ? next : undefined}
-    />
+    <AuthForm register next={typeof next === "string" ? next : undefined} />
   );
 }

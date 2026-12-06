@@ -75,3 +75,21 @@ test("rejects malformed phones and cross-origin credential requests", async () =
     ).ok,
   ).toBe(false);
 });
+
+test("email registration without a username assigns independent private-safe profile handles", async () => {
+  const handles = new Set<string>();
+  for (const email of ["may@example.test", "lin@example.test"]) {
+    const res = await post("sign-up/email", {
+      email,
+      password,
+      name: "新读者",
+    });
+    expect(res.status).toBe(200);
+    const reader = (await res.json()).user;
+    expect(reader.username).toMatch(/^reader_[0-9a-f]{18}$/);
+    handles.add(reader.username);
+    const login = await post("sign-in/email", { email, password });
+    expect((await login.json()).user.id).toBe(reader.id);
+  }
+  expect(handles.size).toBe(2);
+});

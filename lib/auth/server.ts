@@ -36,12 +36,22 @@ function init() {
       user: {
         create: {
           before: async (data) => {
-            if (!("username" in data) || !data.username)
-              throw new APIError("BAD_REQUEST", { message: "请填写用户名" });
             const phoneNumber = registeringPhone.getStore();
-            if (phoneNumber) return { data: { ...data, phoneNumber } };
-            if (data.email.endsWith("@phone.invalid"))
+            if (!phoneNumber && data.email.endsWith("@phone.invalid"))
               throw new APIError("BAD_REQUEST", { message: "请使用真实邮箱" });
+            // Public profile URLs never contain the email address or the phone number.
+            const handle =
+              ("username" in data &&
+                typeof data.username === "string" &&
+                data.username) ||
+              `reader_${randomUUID().replaceAll("-", "").slice(0, 18)}`;
+            return {
+              data: {
+                ...data,
+                username: handle,
+                ...(phoneNumber && { phoneNumber }),
+              },
+            };
           },
         },
       },

@@ -1,14 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  BookOpen,
-  FileText,
-  Quote,
-  Search,
-  X,
-} from "lucide-react";
+import { BookOpen, FileText, Quote, Search, X } from "lucide-react";
 import { Capture } from "@/components/capture/Capture";
 import { isTyping, openSearch, type CaptureTab } from "@/lib/client/bus";
 import type { SearchItem } from "@/app/api/search/route";
@@ -22,6 +15,8 @@ function Finder({
   viewer: string | null;
   close: () => void;
 }) {
+  const field = useRef<HTMLInputElement>(null);
+  const links = useRef<(HTMLAnchorElement | null)[]>([]);
   const [query, setQuery] = useState(initial);
   const [result, setResult] = useState<{
     term: string;
@@ -53,9 +48,40 @@ function Finder({
   }, [term]);
   const ready = term && result?.term === term ? result : null;
   return (
-    <section className="finder">
+    <section
+      className="finder"
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey)
+          return;
+        const fromField = e.target === field.current;
+        const count = ready?.items.length ?? 0;
+        const at = links.current.findIndex((link) => link === e.target);
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+          return;
+        }
+        if (!count || (!fromField && at < 0)) return;
+        if (e.key === "Enter" && fromField) {
+          e.preventDefault();
+          links.current[0]?.click();
+        } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (e.key === "ArrowUp" && at === 0) field.current?.focus();
+          else
+            links.current[
+              e.key === "ArrowDown"
+                ? (at + 1) % count
+                : fromField
+                  ? count - 1
+                  : at - 1
+            ]?.focus();
+        }
+      }}
+    >
       <header>
-        <h2>翻找记录</h2>
+        <h2>搜索馆藏</h2>
         <button
           type="button"
           className="tool-x"
@@ -68,20 +94,21 @@ function Finder({
       <label className="find-field">
         <Search size={20} />
         <input
+          ref={field}
           autoFocus
           type="search"
           aria-label="搜索书籍与笔记"
           value={query}
           maxLength={100}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={viewer ? "搜索笔记、书名、摘句…" : "搜索公开的笔记和书…"}
+          placeholder={
+            viewer ? "输入书名、笔记或摘句关键词…" : "输入公开书名或笔记关键词…"
+          }
         />
       </label>
       <div role="status" className="finder-status">
         {!term
-          ? viewer
-            ? "我的书房与公共馆藏"
-            : "公共馆藏"
+          ? null
           : !ready
             ? "正在翻找…"
             : ready.error ||
@@ -91,7 +118,7 @@ function Finder({
       </div>
       {ready && (
         <ul>
-          {ready.items.map((item) => {
+          {ready.items.map((item, i) => {
             const Icon =
               item.kind === "note"
                 ? FileText
@@ -100,13 +127,19 @@ function Finder({
                   : Quote;
             return (
               <li key={item.href}>
-                <Link href={item.href} onClick={close}>
+                <Link
+                  ref={(node) => {
+                    links.current[i] = node;
+                  }}
+                  href={item.href}
+                  onClick={close}
+                >
                   <Icon size={19} />
                   <span>
                     <strong>{item.title}</strong>
                     <small>{item.detail}</small>
                   </span>
-                  <em>{item.mine ? "我的" : "公开"}</em>
+                  {item.mine && <em>我的</em>}
                 </Link>
               </li>
             );
@@ -114,14 +147,37 @@ function Finder({
         </ul>
       )}
       {!term && (
-        <Link
-          href={viewer ? "/library" : "/#catalogue"}
-          onClick={close}
-          className="finder-jump"
-        >
-          {viewer ? "打开我的书房" : "浏览公共馆藏"}
-          <ArrowUpRight size={15} />
+        <div className="finder-seeds" aria-label="推荐关键词">
+          <span>关键词</span>
+          {["山野", "影子", "建筑"].map((word) => (
+            <button
+              key={word}
+              type="button"
+              onClick={() => {
+                setQuery(word);
+                field.current?.focus();
+              }}
+            >
+              {word}
+            </button>
+          ))}
+        </div>
+      )}
+      {!term && viewer && (
+        <Link href="/library" onClick={close} className="finder-jump">
+          我的书房 ↗
         </Link>
+      )}
+      {ready && ready.items.length > 0 && (
+        <div className="finder-keys" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> 选择
+          </span>
+          <span>
+            <kbd>↵</kbd> 打开
+          </span>
+        </div>
       )}
     </section>
   );
@@ -184,7 +240,7 @@ export function DeskTools({ viewer }: { viewer: string | null }) {
       </dialog>
       <dialog
         ref={search}
-        className="desk-dialog"
+        className="desk-dialog search-dialog"
         aria-label="搜索记录"
         onClose={() => setInitial(null)}
         onClick={(e) => {

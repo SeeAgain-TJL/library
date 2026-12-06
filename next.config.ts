@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   // simpler and safer model for this app. Pages that read cookies/headers are dynamic.
   cacheComponents: false,
   poweredByHeader: false,
+  devIndicators: false, // Keep the local preview clear of the mobile navigation.
   ...(process.env.LIBRARY_STANDALONE === "1" ? { output: "standalone" } : {}),
   serverExternalPackages: ["better-sqlite3"],
   turbopack: {

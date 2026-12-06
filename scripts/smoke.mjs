@@ -57,9 +57,12 @@ let r = await fetch(`${BASE}/api/auth/sign-up/email`, {
     password: "correct-horse-1",
   }),
 });
+const noUsername = await r.json().catch(() => null);
 check(
-  "sign up without username is rejected",
-  r.status >= 400,
+  "sign up without username assigns a generated handle and issues a session",
+  r.ok &&
+    /^reader_[0-9a-f]{18}$/.test(noUsername?.user?.username ?? "") &&
+    cookieOf(r).includes("session_token"),
   String(r.status),
 );
 
