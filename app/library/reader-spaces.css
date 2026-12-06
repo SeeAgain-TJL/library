@@ -1,0 +1,550 @@
+/* Paper and blue ink carry through both rooms; the photographs belong to the covers, not the writing surface. */
+.workspace:has(> .reader-space) {
+  width: min(1180px, 92%);
+  padding-top: clamp(18px, 2.8vw, 42px);
+}
+.reader-space {
+  --room-ink: #193d4b;
+  --room-muted: #496573;
+  --room-line: #cfddde;
+  --room-paper: #fffef9;
+  color: var(--room-ink);
+}
+.reader-space .space-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(22px, 3.4vw, 48px);
+  border-radius: 18px 18px 4px 4px;
+  color: #fffdf2;
+  background-color: #213f4a;
+  box-shadow: inset 0 -3px #c7ab7a;
+}
+.space-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+.study-cover::before {
+  background-image:
+    linear-gradient(
+      90deg,
+      #102d3cf2 0%,
+      #193a47cc 35%,
+      #19384933 71%,
+      #182e3e26
+    ),
+    url("/art/fuji-blue-hour.webp");
+  background-position:
+    center,
+    50% 38%;
+}
+.space-cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: clamp(22px, 4vw, 56px);
+  width: 16px;
+  height: 34px;
+  background: #e1bb7f;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.reader-space .space-imprint,
+.clip-privacy,
+.study-counts,
+.study-counts span,
+.study-actions,
+.space-pill,
+.study-profile a,
+.clip-room h2,
+.clip-pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reader-space .space-imprint {
+  width: fit-content;
+  color: #f4e7cb;
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0.1em;
+}
+.reader-space .space-cover h1 {
+  margin: 10px 0 9px;
+  max-width: 85%;
+  font: 500 clamp(31px, 4.2vw, 58px)/1.2 var(--display);
+  color: inherit;
+  letter-spacing: 0.02em;
+}
+.study-counts {
+  gap: 15px;
+  font: 13px/1.6 var(--sans);
+  color: #e1ecec;
+}
+.study-counts b {
+  font:
+    500 16px/1 ui-monospace,
+    monospace;
+  color: #fff;
+}
+.study-counts span + span {
+  padding-left: 15px;
+  border-left: 1px solid #e0e9e65c;
+}
+.study-actions {
+  margin-top: 21px;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.reader-space .space-pill {
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 17px;
+  font: 600 14px/1.2 var(--sans);
+  border-radius: 6px;
+  border: 1px solid #dcebe56e;
+  color: #f7fcf9;
+  background: #193542b8;
+}
+.reader-space .space-pill.primary {
+  background: #fff3d5;
+  color: #233b42;
+  border-color: #fbefcf;
+}
+.reader-space .space-pill:hover {
+  background: #284958;
+}
+.reader-space .space-pill.primary:hover {
+  background: #fffbea;
+}
+.reader-space :where(a, button, input, textarea):focus-visible {
+  outline: 3px solid #b97c30;
+  outline-offset: 3px;
+}
+.study-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(225px, 0.85fr);
+  gap: clamp(22px, 3.3vw, 46px);
+  align-items: start;
+  margin-top: clamp(24px, 3vw, 38px);
+}
+.study-layout .edition-shelf {
+  min-width: 0;
+  margin: 0;
+}
+.study-layout .shelf-heading {
+  align-items: center;
+  margin: 0 0 15px;
+}
+.reader-space
+  :is(.shelf-heading, .recent-writing, .clip-compose, .clip-section-head)
+  h2 {
+  margin: 0;
+  font: 600 clamp(21px, 2vw, 27px)/1.4 var(--display);
+  color: var(--room-ink);
+}
+.study-room .shelf-switch {
+  border-radius: 6px;
+  padding: 2px;
+  background: #e9f0ef;
+  border: 1px solid var(--room-line);
+}
+.study-room .shelf-switch button {
+  min-height: 38px;
+  border-radius: 4px;
+}
+.study-room .shelf-switch button[aria-pressed="true"] {
+  background: #fffef9;
+}
+.study-room .edition-shelf .print-rail {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  overflow: visible;
+  padding: 0;
+  gap: 16px;
+}
+.study-room .edition-shelf .print-rail .edition-item {
+  background: var(--room-paper);
+  border: 1px solid #cbd7d5;
+  border-radius: 9px;
+  box-shadow: 0 3px 9px #283e4310;
+}
+.study-room .edition-shelf .print-rail .edition-item .edition-object {
+  display: grid;
+  place-items: end center;
+  height: clamp(175px, 17vw, 211px);
+  padding: 14px 0 12px;
+  background:
+    radial-gradient(ellipse at 30% 10%, #fffc, transparent 72%),
+    linear-gradient(155deg, #e4ebe6, #d1dfd9);
+}
+.study-room
+  .edition-shelf
+  .print-rail
+  .edition-item:nth-child(even)
+  .edition-object {
+  background:
+    radial-gradient(ellipse at 26% 7%, #fffc, transparent 72%),
+    linear-gradient(155deg, #f1e9da, #e3d6c1);
+}
+.study-room .edition-shelf .print-rail .edition-object::after {
+  height: 7px;
+  background: linear-gradient(#d0bda5, #b6a58c 45%, #e0d3bd 50%);
+}
+.study-room .print-rail .book-object {
+  height: 87%;
+  filter: drop-shadow(5px 7px 5px #283c422e);
+}
+.study-room .print-rail .book-pocket {
+  display: none;
+}
+.study-room .edition-shelf .print-rail .edition-info {
+  padding: 11px 14px 5px;
+  background: var(--room-paper);
+}
+.study-room .edition-title {
+  overflow-wrap: anywhere;
+}
+.study-room .edition-shelf .edition-meta {
+  font-size: 12px;
+  color: var(--room-muted);
+}
+.study-side {
+  min-width: 0;
+  border-top: 2px solid #5b7c83;
+}
+.study-side .recent-writing {
+  margin: 0;
+  padding: 16px 0 8px;
+}
+.study-side .recent-writing h2 {
+  font-size: 22px;
+  gap: 9px;
+}
+.study-side .recent-writing > div {
+  display: block;
+  margin-top: 7px;
+}
+.study-side .recent-writing a {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--room-line);
+  border-radius: 0;
+  min-height: 70px;
+  padding: 10px 3px;
+}
+.study-side .recent-writing strong {
+  font: 600 17px/1.6 var(--display);
+}
+.study-profile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 17px;
+  margin-top: 7px;
+}
+.study-profile a,
+.clip-section-head a,
+.clip-pages {
+  font: 13px/1.5 var(--sans);
+  color: var(--room-muted);
+}
+.study-profile a {
+  min-height: 40px;
+  gap: 5px;
+}
+.study-profile a:hover,
+.clip-room a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.study-empty-shelf,
+.clip-empty {
+  padding: clamp(25px, 4vw, 52px) 20px;
+  border-block: 1px solid var(--room-line);
+  background: #f0f5f2;
+  color: var(--room-muted);
+  text-align: center;
+}
+.study-empty-shelf svg {
+  margin: 0 auto 10px;
+}
+.study-empty-shelf p {
+  margin: 0 0 7px;
+}
+.study-empty-shelf a {
+  color: #265769;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.space-empty {
+  color: var(--room-muted);
+  font-size: 14px;
+  margin: 12px 0;
+}
+/* The notebook opens to a writing leaf and a separate stack of saved slips. */
+.reader-space .clip-cover {
+  background-color: #26463e;
+}
+.clip-cover::before {
+  background-image:
+    linear-gradient(90deg, #193c37f5, #26493ddb 33%, #3057474d 68%, #24473724),
+    url("/art/landscapes/fanal.webp");
+  background-position:
+    center,
+    50% 53%;
+}
+.clip-room .space-imprint {
+  min-height: 34px;
+}
+.clip-privacy {
+  font-size: 13px;
+  color: #edf0dc;
+}
+.clip-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.23fr);
+  gap: clamp(20px, 3.2vw, 44px);
+  align-items: start;
+  margin: clamp(22px, 3vw, 38px) 0;
+}
+.clip-layout[data-compose="false"] {
+  grid-template-columns: minmax(0, 820px);
+  justify-content: center;
+}
+.clip-compose {
+  scroll-margin-top: 80px;
+  border: 1px solid #d6d9ca;
+  border-left: 4px solid #648277;
+  border-radius: 4px 12px 12px 4px;
+  background: var(--room-paper);
+  padding: clamp(19px, 2.3vw, 32px);
+  box-shadow:
+    0 3px 0 -1px #e2dfcf,
+    0 5px 0 -1px #f7f6ee;
+}
+.clip-room h2 {
+  gap: 9px;
+}
+.clip-room h2 svg {
+  color: #567669;
+}
+.clip-room .clipping-form {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.clip-compose .clipping-form {
+  margin-top: 17px;
+}
+.clip-room .clipping-form label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #39564d;
+}
+.clip-room .clipping-form label small {
+  color: #617269;
+  font-weight: normal;
+}
+.clip-room .clipping-form textarea {
+  min-height: 118px;
+  padding: 6px 4px 2px;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 31px, #dddfd4 31px 32px) 0
+    7px;
+  color: #243d38;
+  font: 18px/32px var(--display);
+}
+.clip-room .clipping-form input {
+  border: 0;
+  border-bottom: 1px solid #c9d5cb;
+  border-radius: 0;
+  padding: 8px 3px;
+  background: transparent;
+  color: #243d38;
+}
+.clip-room .clipping-save {
+  border-radius: 6px;
+  background: #335e50;
+  color: #fffdf0;
+}
+.clip-room .clipping-save:hover {
+  background: #21483c;
+}
+.clip-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+.clip-room .clipping-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.clip-room .clipping-card {
+  position: relative;
+  padding: 19px clamp(18px, 2.3vw, 32px) 8px;
+  margin: 0;
+  background: #fffef9;
+  border: 1px solid #d4dbd2;
+  border-radius: 4px 12px 4px 4px;
+  box-shadow: 0 3px 9px #344b4010;
+}
+.clip-room .clipping-card::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 3px;
+  margin: 0 0 12px;
+  background: #a5b8a4;
+}
+.clip-room .clipping-card:nth-child(3n + 2)::before {
+  background: #c6a778;
+}
+.clip-room .clipping-card blockquote {
+  margin: 0;
+  font: 500 clamp(20px, 2vw, 26px)/1.65 var(--display);
+  color: #213d35;
+}
+.clip-room .clipping-card cite {
+  color: #5b6e60;
+  font-size: 14px;
+}
+.clip-room .clipping-card cite::before {
+  content: "— ";
+}
+.clip-room .clipping-card footer {
+  border-color: #dde3d8;
+  margin-top: 14px;
+}
+.clip-room .clipping-card footer button {
+  color: #385c4e;
+}
+.clip-empty {
+  padding: 32px 15px;
+  background:
+    repeating-linear-gradient(transparent 0 31px, #dde4da 31px 32px), #f2f5ed;
+  font: 16px/2 var(--display);
+}
+.clip-pages {
+  justify-content: center;
+  gap: 20px;
+}
+.clip-pages a {
+  padding: 12px 0;
+}
+@media (max-width: 760px) {
+  .workspace:has(> .reader-space) {
+    width: min(94%, 630px);
+    padding-top: 14px;
+  }
+  .reader-space .space-cover {
+    padding: 22px 19px;
+    border-radius: 12px 12px 3px 3px;
+  }
+  .study-cover::before {
+    background-image:
+      linear-gradient(90deg, #112e3cd9, #1739499c 52%, #1632434a),
+      url("/art/fuji-blue-hour.webp");
+  }
+  .study-layout,
+  .clip-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .study-side {
+    order: -1;
+  }
+  .study-side .recent-writing {
+    padding: 10px 0 0;
+  }
+  .study-side .recent-writing > div {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: min(82%, 300px);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .study-side .recent-writing a {
+    scroll-snap-align: start;
+    min-height: 55px;
+  }
+  .study-profile {
+    margin-top: 0;
+  }
+  .study-room .edition-shelf .print-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .study-room .edition-shelf .print-rail .edition-item .edition-object {
+    height: clamp(144px, 38vw, 195px);
+  }
+  .study-room .edition-shelf .print-rail .edition-info {
+    padding: 8px 9px 2px;
+  }
+  .reader-space .space-pill {
+    padding-inline: 12px;
+    min-height: 44px;
+  }
+  .study-actions {
+    gap: 6px;
+  }
+  .clip-room .space-cover h1 {
+    margin-top: 4px;
+  }
+  .clip-compose {
+    scroll-margin-top: 65px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study-room .edition-item,
+  .space-pill {
+    transition:
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .study-room .edition-item:focus-within,
+  .study-room .edition-item:hover {
+    box-shadow: 0 5px 16px #283e4320;
+  }
+}
+
+@media (min-width: 761px) {
+  .study-room .print-rail > .edition-item:only-child {
+    width: min(100%, 340px);
+  }
+  .clip-cover::before {
+    background-size:
+      cover,
+      59% auto;
+    background-position:
+      center,
+      right 54%;
+    background-image:
+      linear-gradient(
+        90deg,
+        #25463e 36%,
+        #25463ef0 43%,
+        #25463e55 64%,
+        transparent
+      ),
+      url("/art/landscapes/fanal.webp");
+  }
+}
+.reader-space .space-credit {
+  position: absolute;
+  right: 14px;
+  bottom: 9px;
+  padding: 5px 7px;
+  font: 11px var(--sans);
+  color: #fff;
+  border-radius: 4px;
+  background: #18332ed1;
+}

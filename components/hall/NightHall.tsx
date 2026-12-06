@@ -2,6 +2,7 @@
 import "@fontsource/noto-serif-sc/600.css";
 import "./hall.css";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -206,6 +207,27 @@ export function NightHall({ exhibits }: { exhibits: Exhibit[] }) {
         }}
       />
       <canvas ref={canvas} className="hall-canvas" aria-hidden="true" />
+      <picture
+        className="hall-poster"
+        style={{
+          backgroundImage:
+            "url(data:image/webp;base64,UklGRuQBAABXRUJQVlA4INgBAABwCQCdASowAB4APq1GmUqmJCKhtUwAwBWJYwDGCvE1WDR62eWBxkd8jfXlljCxELy1MkjTX981lKGe6jJPFOIvRR0Fk0eJ9AunyqpW6e4aifKECYAA/vXZDB0lutYZSJs0iPcBzQeCp7MqK/om83VH88l8xRdV8ykEJKDHVjOtNjz+8XGPzE8eh81PPFtbOTlmvLM2B/oUQj4Ux2kDbirvc0WrJgEhEH90QmxaQq9mPpbEfFUW+LCLDIwFO9D/KGgne0NEyeFetsd9PKQ/3V6XqyPpx9qKn5Lmslix+GOP1IkZOPsDtbGNQeaF6VQwijfViqshXbLv4eyWVCtljVyOOX1eZ8RNBePpyW5YPU76zjPv/KdrPIv7/1OBoXqo/9yTNv7+ttaCWST+rf9pZCjjfH4b8zCxP70IpCFXiB9eu8PoPwE65pXyb6TGO3V18ZLcvpU64pzGdaJfMIBdbsSwaC4xwBlLZwL8D4mF0KWoVceqpJvUr/vZqmVeDIGINgj7gCMcwNMwIhf959J6tyijnzE06cU7Un0aufD+QB2jySlHBxHi9++CE/5TiwfSBsjcu7n8A5s3QX9ORKGhUoS1BqnMhGtcbs9IEnbkx0LXKRXRgb2SZUAA)",
+        }}
+      >
+        <source
+          media="(max-width: 720px)"
+          srcSet="/art/hall-entrance-mobile.webp"
+        />
+        <Image
+          src="/art/hall-entrance-desktop.webp"
+          width={1120}
+          height={700}
+          alt=""
+          unoptimized
+          loading="eager"
+          fetchPriority="high"
+        />
+      </picture>
 
       {phase === "flat" && !open && (
         <div className="hall-flat-wall" aria-label="馆藏展品">

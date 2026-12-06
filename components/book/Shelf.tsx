@@ -7,6 +7,7 @@ import {
   ChevronRight,
   GalleryHorizontalEnd,
   List,
+  BookOpen,
 } from "lucide-react";
 import { BookPeek } from "./BookPeek";
 import type { BookSummary } from "@/lib/dal/books";
@@ -81,9 +82,15 @@ export function Shelf({
         )}
       </header>
       {books.length === 0 ? (
-        <p className="quiet-empty">
-          {manage ? "书架还是空的。" : "这里暂时没有书籍。"}
-        </p>
+        manage ? (
+          <div className="study-empty-shelf">
+            <BookOpen size={30} strokeWidth={1.3} />
+            <p>书架还是空的。</p>
+            <Link href="/library/new">装订第一本书 →</Link>
+          </div>
+        ) : (
+          <p className="quiet-empty">这里暂时没有书籍。</p>
+        )
       ) : (
         <>
           <ul

@@ -11,7 +11,16 @@ export async function RecentWriting({
   compact?: boolean;
 }) {
   const items = await listOwnRecentNotes(viewer, compact ? 1 : 3);
-  if (!items.length) return null;
+  if (!items.length)
+    return compact ? null : (
+      <section className="recent-writing">
+        <h2>
+          <History size={18} />
+          接着写
+        </h2>
+        <p className="space-empty">写下第一篇笔记后，可以在这里继续。</p>
+      </section>
+    );
   if (compact) {
     const last = items[0];
     return (

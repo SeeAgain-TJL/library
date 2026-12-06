@@ -505,6 +505,64 @@ export function createHall(o: HallOptions): Hall {
     muralTex.anisotropy = aniso;
     muralTex.needsUpdate = true;
   }
+  // Beyond the printed rings, frame the same mountain that appears on the gallery wall.
+  // Draw behind the geometry in both the direct and offscreen corridor passes.
+  const horizonMat = new THREE.ShaderMaterial({
+    depthTest: false,
+    depthWrite: false,
+    uniforms: {
+      uLandscape: { value: muralTex },
+      uHasPhoto: { value: Boolean(muralTex) },
+      uAspect: { value: 1 },
+      uFlight: { value: 0 },
+    },
+    vertexShader: screenMat.vertexShader,
+    fragmentShader: /* glsl */ `
+      varying vec2 vUv;
+      uniform sampler2D uLandscape;
+      uniform bool uHasPhoto;
+      uniform float uAspect, uFlight;
+      void main() {
+        vec2 point = (vUv - vec2(0.5, 0.44)) * vec2(uAspect, 1.0);
+        float scale = mix(0.56, 1.25, uFlight);
+        vec2 uv = point / (scale * vec2(1.7778, 1.0)) + vec2(0.50, 0.63);
+        vec3 ink = vec3(0.10, 0.125, 0.13);
+        vec3 sky = mix(vec3(0.63, 0.76, 0.80), vec3(0.99, 0.83, 0.62), exp(-5.0 * abs(uv.y - 0.55)));
+        vec3 view = uHasPhoto ? texture2D(uLandscape, clamp(uv, 0.001, 0.999)).rgb : sky;
+        float edge = max(abs(uv.x - 0.5), abs(uv.y - 0.5));
+        view = mix(view * vec3(1.02, 0.98, 0.92), ink, smoothstep(0.32, 0.64, edge));
+        gl_FragColor = vec4(view, 1.0);
+      }
+    `,
+  });
+  const horizon = new THREE.Mesh(screenGeo, horizonMat);
+  horizon.frustumCulled = false;
+  horizon.renderOrder = -1;
+  scene.add(horizon);
+  // An unbroken lining catches the light between prints; the lake is seen through
+  // the mouth, not repeated in the gaps between the pages.
+  const liningGeo = new THREE.TubeGeometry(tunnel, 112, 1, 48, false);
+  const liningPositions = liningGeo.attributes.position;
+  const point = new THREE.Vector3();
+  for (let ring = 0; ring <= 112; ring++) {
+    const s = ring / 112;
+    const center = tunnel.getPointAt(s);
+    for (let side = 0; side <= 48; side++) {
+      const i = ring * 49 + side;
+      point
+        .fromBufferAttribute(liningPositions, i)
+        .sub(center)
+        .multiplyScalar(tunnelRadius(s) * 1.13)
+        .add(center);
+      liningPositions.setXYZ(i, point.x, point.y, point.z);
+    }
+  }
+  const liningMat = new THREE.MeshBasicMaterial({
+    color: 0x31342f,
+    side: THREE.BackSide,
+  });
+  const lining = new THREE.Mesh(liningGeo, liningMat);
+  scene.add(lining);
   const atlasTex = new THREE.CanvasTexture(o.atlas.canvas);
   atlasTex.anisotropy = aniso;
   atlasTex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -655,18 +713,13 @@ export function createHall(o: HallOptions): Hall {
 
   // Camera route for the opening flight.
   const P = (s: number) => tunnel.getPointAt(s);
-  const t0 = tunnel.getTangentAt(0);
-  const side = new THREE.Vector3().crossVectors(t0, V(0, 1, 0)).normalize();
-  const flyStart = P(0)
-    .addScaledVector(t0, -4)
-    .addScaledVector(side, 3.2)
-    .add(V(0, 1.2, 0));
+  const flyStart = P(0.12);
   const throat = P(0.42);
   const ahead = new THREE.Vector3();
   const route = new THREE.CatmullRomCurve3(
     [
       flyStart,
-      P(0.08),
+      P(0.17),
       P(0.22),
       P(0.37),
       P(0.52),
@@ -730,6 +783,7 @@ export function createHall(o: HallOptions): Hall {
       h = o.canvas.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    horizonMat.uniforms.uAspect.value = camera.aspect;
     camera.updateProjectionMatrix();
     corridorCamera.aspect = camera.aspect;
     corridorCamera.updateProjectionMatrix();
@@ -757,6 +811,7 @@ export function createHall(o: HallOptions): Hall {
         blend = THREE.MathUtils.lerp(skipFrom, 1, smooth(0, SKIP_BLEND, clock));
       }
       const p = sine(sat(flightClock / FLIGHT));
+      horizonMat.uniforms.uFlight.value = p;
       corridorCamera.position.copy(route.getPointAt(p * 0.86));
       ahead
         .copy(route.getPointAt(Math.min(1, p * 0.86 + 0.06)))
@@ -1079,6 +1134,7 @@ export function createHall(o: HallOptions): Hall {
     hov.pk -= hov.pk * f;
     cardMat.uniforms.uHover.value.set(hov.id, hov.k, hov.prev, hov.pk);
     if (mode !== "hall") {
+      horizon.visible = lining.visible = true;
       cards.count = tunnelCount;
       cardMat.uniforms.uWallOnly.value = false;
       shelves.visible = floor.visible = false;
@@ -1103,6 +1159,7 @@ export function createHall(o: HallOptions): Hall {
       renderer.setRenderTarget(null);
     }
 
+    horizon.visible = lining.visible = false;
     cards.count = count;
     cardMat.uniforms.uWallOnly.value = true;
     shelves.visible = floor.visible = true;
@@ -1149,12 +1206,25 @@ export function createHall(o: HallOptions): Hall {
       o.canvas.removeEventListener("pointerleave", onLeave);
       o.canvas.removeEventListener("pointercancel", onLeave);
       releaseCorridorFrame();
-      [cardGeo, floorGeo, heroGeo, glowGeo, shelfGeo, screenGeo].forEach((g) =>
-        g.dispose(),
-      );
-      [cardMat, floorMat, heroMat, glowMat, shelfMat, screenMat].forEach((m) =>
-        m.dispose(),
-      );
+      [
+        cardGeo,
+        floorGeo,
+        heroGeo,
+        glowGeo,
+        shelfGeo,
+        screenGeo,
+        liningGeo,
+      ].forEach((g) => g.dispose());
+      [
+        cardMat,
+        floorMat,
+        heroMat,
+        glowMat,
+        shelfMat,
+        screenMat,
+        horizonMat,
+        liningMat,
+      ].forEach((m) => m.dispose());
       [atlasTex, glowTex, ...heroTex.values()].forEach((t) => t.dispose());
       muralTex?.dispose();
       cards.dispose();
