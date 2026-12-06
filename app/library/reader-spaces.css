@@ -538,13 +538,17 @@
       url("/art/landscapes/fanal.webp");
   }
 }
-.reader-space .space-credit {
-  position: absolute;
-  right: 14px;
-  bottom: 9px;
-  padding: 5px 7px;
-  font: 11px var(--sans);
-  color: #fff;
-  border-radius: 4px;
-  background: #18332ed1;
+.space-credits {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.space-credits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--room-muted);
+  font: 12px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

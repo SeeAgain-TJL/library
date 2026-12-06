@@ -68,13 +68,42 @@ test("bookcase and private notebook work on desktop and mobile", async ({
     await form.getByRole("button", { name: "存下这句" }).click();
     await expect(page.getByText(body, { exact: true })).toBeVisible();
   }
-  for (const width of [1440, 390]) {
+  const checkRoomChrome = async (width: number) => {
+    const credit = page.getByRole("link", { name: "查看背景摄影署名" });
+    await expect(credit).toBeVisible();
+    await expect(
+      page.locator(".space-cover").getByText("摄影署名", { exact: false }),
+    ).toHaveCount(0);
+    const search = page
+      .locator(".topbar")
+      .getByRole("button", { name: "搜索笔记、书和句子" });
+    if (width > 960) {
+      await expect(search).toBeVisible();
+      const size = await search.boundingBox();
+      expect(size?.width).toBeGreaterThan(180);
+      expect(size?.height).toBeGreaterThanOrEqual(44);
+      await search.click();
+      await expect(
+        page.getByRole("searchbox", { name: "搜索书籍与笔记" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+    } else {
+      await expect(search).toBeHidden();
+      await expect(
+        page
+          .getByRole("navigation", { name: "快捷导航" })
+          .getByRole("button", { name: "搜索", exact: true }),
+      ).toBeVisible();
+    }
+  };
+  for (const width of [1440, 990, 390]) {
     await page.setViewportSize({ width, height: width > 720 ? 900 : 844 });
     await page.goto("/library");
     await page.evaluate(() => document.fonts.ready);
     await expect(
       page.getByRole("link", { name: "翻开《山川手记》" }),
     ).toBeVisible();
+    await checkRoomChrome(width);
     const horizontalOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     expect(await horizontalOverflow()).toBe(false);
@@ -88,6 +117,7 @@ test("bookcase and private notebook work on desktop and mobile", async ({
     await page.getByRole("button", { name: "书架", exact: true }).click();
     await page.getByRole("link", { name: "摘一句", exact: true }).click();
     await expect(page.getByRole("blockquote")).toHaveCount(2);
+    await checkRoomChrome(width);
     expect(await horizontalOverflow()).toBe(false);
     if (width < 720)
       await expect(

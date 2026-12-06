@@ -999,6 +999,34 @@ body::before {
   border-color: #ccd4c8;
   background: #fbfbf5;
 }
+@media (min-width: 961px) {
+  .topbar[data-room-search] .search-trigger {
+    flex: 0 1 clamp(200px, 23vw, 310px);
+    min-width: 0;
+    min-height: 44px;
+    justify-content: flex-start;
+    gap: 9px;
+    padding-inline: 14px 11px;
+    border: 1px solid #50768b39;
+    background: #e9f1f5;
+    color: #3d5c70;
+  }
+  .topbar[data-room-search] .search-trigger svg {
+    flex-shrink: 0;
+  }
+  .topbar[data-room-search] .search-trigger-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar[data-room-search] .search-trigger kbd {
+    margin-left: auto;
+  }
+  .topbar[data-room-search] .search-trigger:is(:hover, :focus-visible) {
+    border-color: #50768b85;
+    background: #f8fbfd;
+  }
+}
 body:has(.studio-desk) .topbar .capture-trigger {
   display: none;
 }

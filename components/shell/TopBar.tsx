@@ -31,8 +31,9 @@ const sections = [
 
 export function TopBar({ viewer }: { viewer: Viewer }) {
   const path = usePathname();
+  const roomSearch = path === "/library" || path === "/library/clippings";
   return (
-    <header className="topbar">
+    <header className="topbar" data-room-search={roomSearch || undefined}>
       <div className="topbar-inner">
         <Link href="/" className="brand" aria-label="知识图书馆首页">
           <MascotMark />
@@ -67,7 +68,10 @@ export function TopBar({ viewer }: { viewer: Viewer }) {
         >
           <Search size={17} aria-hidden="true" />
           <span className="search-trigger-text">
-            {path === "/" || path === "/login" || path === "/register"
+            {roomSearch ||
+            path === "/" ||
+            path === "/login" ||
+            path === "/register"
               ? "搜索书籍、笔记和句子"
               : "搜索"}
           </span>

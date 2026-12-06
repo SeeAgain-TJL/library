@@ -43,15 +43,6 @@ export default async function Clippings({
           <LockKeyhole size={14} />
           仅自己可见
         </span>
-        <a
-          className="space-credit"
-          href="/art/landscapes/CREDITS.txt"
-          aria-label="查看背景摄影署名"
-          target="_blank"
-          rel="noopener"
-        >
-          摄影署名 ↗
-        </a>
       </header>
       <div className="clip-layout" data-compose={compose}>
         {compose && (
@@ -111,6 +102,16 @@ export default async function Clippings({
           )}
         </section>
       </div>
+      <footer className="space-credits">
+        <a
+          href="/art/landscapes/CREDITS.txt"
+          aria-label="查看背景摄影署名"
+          target="_blank"
+          rel="noopener"
+        >
+          摄影署名 ↗
+        </a>
+      </footer>
     </div>
   );
 }
