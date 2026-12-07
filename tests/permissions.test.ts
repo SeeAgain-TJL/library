@@ -5,6 +5,8 @@ import {
   createBook,
   createChapter,
   createNote,
+  startFirstDraft,
+  getOwnedBookDetail,
   deleteBook,
   deleteChapter,
   deleteNote,
@@ -413,4 +415,14 @@ describe("search input handling", () => {
     });
     expect(again.slug).toBe(`${a.slug}-2`);
   });
+});
+
+it("creates a first chapter and draft only once for the owner", async () => {
+  const book = await createBook(alice.id, { ...baseBook, title: "晨雾" });
+  expect(() => startFirstDraft(bob.id, book.id)).toThrow(NotFoundError);
+  const id = startFirstDraft(alice.id, book.id);
+  expect(() => startFirstDraft(alice.id, book.id)).toThrow(/已有章节/);
+  const { chapters } = await getOwnedBookDetail(alice.id, book.id);
+  expect(chapters).toHaveLength(1);
+  expect(chapters[0].notes).toMatchObject([{ id, status: "draft" }]);
 });

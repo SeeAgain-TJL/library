@@ -38,6 +38,38 @@ export async function getOwnedNote(
   return row;
 }
 
+/** Create the initial chapter and draft together. A stale tab must not add a second chapter. */
+export function startFirstDraft(actor: string, bookId: string) {
+  return db.transaction(
+    (tx) => {
+      const owned = tx
+        .select({ id: books.id })
+        .from(books)
+        .where(and(eq(books.id, bookId), eq(books.userId, actor)))
+        .get();
+      if (!owned) throw new NotFoundError("书籍");
+      if (
+        tx
+          .select({ id: chapters.id })
+          .from(chapters)
+          .where(eq(chapters.bookId, bookId))
+          .get()
+      )
+        throw new ValidationError("这本书已有章节，请刷新后在章节里写笔记。");
+      const chapterId = createId(),
+        id = createId();
+      tx.insert(chapters)
+        .values({ id: chapterId, bookId, title: "正文" })
+        .run();
+      tx.insert(notes)
+        .values({ id, userId: actor, bookId, chapterId, title: UNTITLED_NOTE })
+        .run();
+      return id;
+    },
+    { behavior: "immediate" },
+  );
+}
+
 async function nextNotePosition(chapterId: string): Promise<number> {
   const [{ maxPos }] = await db
     .select({ maxPos: sql<number | null>`max(${notes.position})` })

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LockKeyhole, ChevronLeft, Feather, Bookmark } from "lucide-react";
+import { LockKeyhole, Feather } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import {
   findClipping,
@@ -12,8 +12,6 @@ import {
 } from "@/components/clippings/ClippingForm";
 import { featuredVerse } from "@/components/clippings/featured";
 import { formatDate } from "@/lib/utils/format";
-
-import "../reader-spaces.css";
 
 export default async function Clippings({
   searchParams,
@@ -33,18 +31,14 @@ export default async function Clippings({
   const compose = !entry && page === 1;
   return (
     <div className="reader-space clip-room">
-      <header className="space-cover clip-cover">
-        <Link className="space-imprint" href="/library">
-          <ChevronLeft size={15} />
-          我的书房
-        </Link>
-        <h1>摘抄本</h1>
-        <span className="clip-privacy">
-          <LockKeyhole size={14} />
-          仅自己可见
-        </span>
-      </header>
-      <div className="room-desk">
+      <div className="room-desk folio-width">
+        <header className="space-cover clip-cover">
+          <h1>摘抄本</h1>
+          <span className="clip-privacy">
+            <LockKeyhole size={14} />
+            仅自己可见
+          </span>
+        </header>
         <div className="clip-layout" data-compose={compose}>
           {compose && (
             <section
@@ -67,10 +61,7 @@ export default async function Clippings({
             aria-labelledby="collection-title"
           >
             <div className="clip-section-head">
-              <h2 id="collection-title">
-                <Bookmark size={18} />
-                收下的句子
-              </h2>
+              <h2 id="collection-title">收下的句子</h2>
               {entry && <Link href={base}>查看全部摘句 ↗</Link>}
               {!compose && !entry && (
                 <Link href={base + "#clip-compose"}>摘一句 ↗</Link>
@@ -106,14 +97,14 @@ export default async function Clippings({
             )}
           </section>
         </div>
-        <footer className="space-credits">
+        <footer className="folio-end">
           <a
             href="/art/bamboo-credits.txt"
             aria-label="查看背景摄影署名"
             target="_blank"
             rel="noopener"
           >
-            摄影署名 ↗
+            摄影署名
           </a>
         </footer>
       </div>

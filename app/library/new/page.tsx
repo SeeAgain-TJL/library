@@ -1,16 +1,21 @@
+import { randomInt } from "node:crypto";
+import { landscapes } from "@/lib/landscapes";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import BookForm from "@/components/book/BookForm";
 import { requireUser } from "@/lib/auth/session";
 export default async function NewBook() {
   await requireUser("/library/new");
   return (
-    <>
-      <Link className="back" href="/library">
-        ← 返回书房
-      </Link>
-      <p className="eyebrow">BINDERY ／ 装订室</p>
-      <h1>装订一本新书</h1>
-      <BookForm />
-    </>
+    <div className="reader-space binding-room">
+      <div className="binding-inner">
+        <Link className="folio-back" href="/library">
+          <ArrowLeft size={16} />
+          我的书房
+        </Link>
+        <h1>新建书籍</h1>
+        <BookForm initialStyle={landscapes[randomInt(landscapes.length)]} />
+      </div>
+    </div>
   );
 }

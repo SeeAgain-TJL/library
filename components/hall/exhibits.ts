@@ -1,3 +1,4 @@
+import { landscapeUrl, landscapes } from "@/lib/landscapes";
 import type { BookSummary } from "@/lib/dal/books";
 import type { RecentNote } from "@/lib/dal/notes";
 import type { ShelfEntry } from "@/lib/dal/shelf";
@@ -39,6 +40,7 @@ export function buildExhibits(
 ): Exhibit[] {
   const fromBook = (b: BookSummary): Exhibit => {
     const pages = entries[b.id] ?? [];
+    const jacket = landscapes.find((key) => key === b.coverStyle);
     return {
       id: `book-${b.id}`,
       kind: "book",
@@ -52,7 +54,7 @@ export function buildExhibits(
       href: bookPath(b.owner.username, b.slug),
       color: b.color,
       art: plateFor(b).file as PlateKey,
-      cover: b.coverUrl,
+      cover: b.coverUrl ?? (jacket ? landscapeUrl(jacket) : null),
       entries: pages.map((p) => p.title),
       body: clip(pages.map((p) => p.excerpt).join(" "), 220),
       english: "From the stacks",

@@ -10,6 +10,7 @@ export function listOwnRecentNotes(actor: string, limit = 3) {
       bookId: books.id,
       title: notes.title,
       bookTitle: books.title,
+      excerpt: notes.excerpt,
       updatedAt: notes.updatedAt,
     })
     .from(notes)

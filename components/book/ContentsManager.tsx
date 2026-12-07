@@ -2,34 +2,45 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Feather,
+  Plus,
+  Pencil,
+  X,
+} from "lucide-react";
 import type { BookDetail } from "@/lib/dal/books";
 import type { ActionResult } from "@/lib/actions/result";
 import {
   addChapter,
   retitleChapter,
   shiftChapter,
-  removeChapter,
 } from "@/app/library/_actions/chapters";
-import { addNote, removeNote } from "@/app/library/_actions/notes";
+import { addFirstNote, addNote } from "@/app/library/_actions/notes";
 import { editNotePath } from "@/lib/routes";
+import { DeleteEntry } from "@/components/ui/DeleteEntry";
+
 export default function ContentsManager({
   detail: { book, chapters },
 }: {
   detail: BookDetail;
 }) {
-  const router = useRouter(),
-    [msg, set] = useState(""),
-    [busy, lock] = useState(false);
+  const router = useRouter();
+  const [msg, set] = useState(""),
+    [busy, lock] = useState(false),
+    [editing, rename] = useState("");
   async function run<T>(
     op: () => Promise<ActionResult<T>>,
-    done?: (d: T) => void,
+    done?: (data: T) => void,
   ) {
     if (busy) return;
     lock(true);
+    set("");
     try {
       const r = await op();
       if (r.ok) {
-        set("已保存");
         done?.(r.data);
         router.refresh();
       } else set(r.error);
@@ -39,14 +50,20 @@ export default function ContentsManager({
       lock(false);
     }
   }
+  function write(chapter?: string) {
+    void run(
+      async () => {
+        if (chapter) return addNote(chapter);
+        return addFirstNote(book.id);
+      },
+      (id) => router.push(editNotePath(book.id, id)),
+    );
+  }
   return (
-    <section id="contents">
-      <h2>
-        章节目录 <i>Contents</i>
-      </h2>
-      <fieldset disabled={busy}>
+    <section className="book-contents" id="contents">
+      <div className="contents-heading">
+        <h2>章节目录</h2>
         <form
-          className="inline"
           onSubmit={(e) => {
             e.preventDefault();
             const form = e.currentTarget;
@@ -60,81 +77,125 @@ export default function ContentsManager({
           <input
             name="title"
             aria-label="新章节名"
-            placeholder="输入新章节名"
+            placeholder="章节名称"
             required
             maxLength={80}
           />
-          <button className="btn">＋ 新增章节</button>
+          <button
+            className="folio-icon"
+            aria-label="新增章节"
+            title="新增章节"
+            disabled={busy}
+          >
+            <Plus size={18} />
+          </button>
         </form>
-        {!chapters.length && (
-          <p className="empty">先添加一个章节，再写下第一篇笔记。</p>
-        )}
-        {chapters.map((c, i) => (
-          <section className="chapter" key={c.id}>
-            <small className="eyebrow">
-              CHAPTER {String(i + 1).padStart(2, "0")}
-            </small>
-            <h3>{c.title}</h3>
-            <div className="tools">
-              <button
-                onClick={() => {
-                  const t = prompt("章节新名称", c.title);
-                  if (t) void run(() => retitleChapter(c.id, t));
+      </div>
+      {!chapters.length && (
+        <button className="folio-btn" disabled={busy} onClick={() => write()}>
+          <Feather size={16} />
+          写第一篇笔记
+        </button>
+      )}
+      {chapters.map((c, i) => (
+        <section key={c.id} className="chapter-section">
+          <header>
+            {editing === c.id ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const name = String(
+                    new FormData(e.currentTarget).get("title"),
+                  );
+                  void run(
+                    () => retitleChapter(c.id, name),
+                    () => rename(""),
+                  );
                 }}
               >
-                改名
-              </button>
-              <button
-                disabled={!i}
-                onClick={() => run(() => shiftChapter(c.id, "up"))}
-              >
-                上移
-              </button>
-              <button
-                disabled={i === chapters.length - 1}
-                onClick={() => run(() => shiftChapter(c.id, "down"))}
-              >
-                下移
-              </button>
-              <button
-                onClick={() => {
-                  if (confirm("删除本章及其所有笔记？"))
-                    void run(() => removeChapter(c.id));
-                }}
-              >
-                删除章节
-              </button>
-              <button
-                onClick={() =>
-                  run(
-                    () => addNote(c.id),
-                    (id) => router.push(editNotePath(book.id, id)),
-                  )
-                }
-              >
-                ＋ 写笔记
-              </button>
-            </div>
-            {c.notes.map((n) => (
-              <div className="line" key={n.id}>
-                <Link href={editNotePath(book.id, n.id)}>
-                  {n.title} ↗　
-                  <small>{n.status === "draft" ? "草稿" : "已发布"}</small>
-                </Link>
-                <button
-                  className="textbtn"
-                  onClick={() => {
-                    if (confirm("永久删除此笔记？"))
-                      void run(() => removeNote(n.id));
+                <input
+                  aria-label="章节新名称"
+                  name="title"
+                  required
+                  maxLength={80}
+                  defaultValue={c.title}
+                  autoFocus
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") rename("");
                   }}
+                />
+                <button
+                  className="folio-icon"
+                  aria-label="确认改名"
+                  disabled={busy}
                 >
-                  删除
+                  <Check size={16} />
                 </button>
-              </div>
-            ))}
-          </section>
-        ))}
-      </fieldset>
+                <button
+                  type="button"
+                  className="folio-icon"
+                  aria-label="取消改名"
+                  onClick={() => rename("")}
+                >
+                  <X size={16} />
+                </button>
+              </form>
+            ) : (
+              <>
+                <h3>{c.title}</h3>
+                <button
+                  className="folio-icon"
+                  title="改名"
+                  aria-label="改名"
+                  onClick={() => rename(c.id)}
+                >
+                  <Pencil size={15} />
+                </button>
+              </>
+            )}
+            {chapters.length > 1 && (
+              <>
+                <button
+                  className="folio-icon"
+                  title="上移"
+                  aria-label="上移"
+                  disabled={!i || busy}
+                  onClick={() => run(() => shiftChapter(c.id, "up"))}
+                >
+                  <ArrowUp size={16} />
+                </button>
+                <button
+                  className="folio-icon"
+                  title="下移"
+                  aria-label="下移"
+                  disabled={i === chapters.length - 1 || busy}
+                  onClick={() => run(() => shiftChapter(c.id, "down"))}
+                >
+                  <ArrowDown size={16} />
+                </button>
+              </>
+            )}
+            <DeleteEntry id={c.id} kind="chapter" title={c.title} />
+            <button
+              className="folio-btn"
+              disabled={busy}
+              onClick={() => write(c.id)}
+            >
+              <Feather size={15} />
+              写笔记
+            </button>
+          </header>
+          {c.notes.map((n) => (
+            <div key={n.id} className="chapter-note">
+              <Link href={editNotePath(book.id, n.id)}>
+                {n.title}
+                <small>{n.status === "draft" ? "草稿" : "已发布"}</small>
+              </Link>
+              <DeleteEntry kind="note" id={n.id} title={n.title} />
+            </div>
+          ))}
+        </section>
+      ))}
       <p role="status">{msg}</p>
     </section>
   );

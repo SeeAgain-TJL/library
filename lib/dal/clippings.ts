@@ -5,6 +5,18 @@ import { clippings } from "@/lib/db/schema";
 import { NotFoundError, ValidationError } from "./errors";
 
 export const clippingPageSize = 20;
+export function findLatestClipping(actor: string) {
+  return db
+    .select({
+      id: clippings.id,
+      body: clippings.body,
+      source: clippings.source,
+    })
+    .from(clippings)
+    .where(eq(clippings.userId, actor))
+    .orderBy(desc(clippings.createdAt), desc(clippings.id))
+    .get();
+}
 export function listClippings(actor: string, page: number) {
   return db
     .select({

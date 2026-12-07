@@ -63,18 +63,23 @@ test("author writes, uploads, shares, retracts; another account cannot read priv
     .getAttribute("href");
   expect(profilePath).toMatch(/^\/u\/reader_[a-f0-9]{18}$/);
   await page.getByRole("link", { name: /装订新书/ }).click();
-  await page.getByLabel("装帧图案").selectOption("arcade");
+  await page.getByRole("button", { name: "雾林" }).click();
   await expect(page.locator(".proof .book-object")).toHaveAttribute(
     "data-style",
-    "arcade",
+    "fanal",
   );
   await page.getByLabel("书名", { exact: true }).fill("私人观察簿");
+  await page.getByText("简介与自定义链接").click();
   await page.getByLabel(/书籍链接名/).fill("journal");
   await page.getByRole("button", { name: "创建书籍" }).click();
   await expect(page.getByRole("heading", { name: "私人观察簿" })).toBeVisible();
   const manage = page.url(),
     publicPath = `${profilePath}/books/journal`;
   await page.goto("/library");
+  await expect(page.locator(".edition-object .book-object")).toHaveAttribute(
+    "data-style",
+    "fanal",
+  );
   await page.getByRole("link", { name: "翻开《私人观察簿》" }).click();
   await expect(page.getByRole("dialog")).toContainText("这本书还没有笔记。");
   await page.getByRole("button", { name: "合上预览" }).click();

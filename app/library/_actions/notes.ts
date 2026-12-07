@@ -5,7 +5,18 @@ import { openQuickDraft } from "@/lib/dal/quick-draft";
 import { editNotePath } from "@/lib/routes";
 import { asActor } from "@/lib/actions/actor";
 import { noteSaveSchema, noteStatusSchema, idSchema } from "@/lib/validation";
-import { createNote, deleteNote, saveNote, setNoteStatus } from "@/lib/dal";
+import {
+  startFirstDraft,
+  createNote,
+  deleteNote,
+  saveNote,
+  setNoteStatus,
+} from "@/lib/dal";
+export async function addFirstNote(bookId: string) {
+  return asActor(async (actor) =>
+    startFirstDraft(actor, idSchema.parse(bookId)),
+  );
+}
 export async function addNote(ch: string) {
   return asActor(async (a) => (await createNote(a, idSchema.parse(ch))).id);
 }

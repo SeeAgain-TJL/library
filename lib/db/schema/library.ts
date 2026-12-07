@@ -1,3 +1,4 @@
+import { landscapes } from "@/lib/landscapes";
 import {
   index,
   integer,
@@ -15,6 +16,7 @@ export const NOTE_STATUSES = ["draft", "published"] as const;
 export type NoteStatus = (typeof NOTE_STATUSES)[number];
 
 export const COVER_STYLES = [
+  ...landscapes,
   "classic",
   "minimal",
   "arcade",

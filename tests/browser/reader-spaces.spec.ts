@@ -74,7 +74,9 @@ test("bookcase and private notebook work on desktop and mobile", async ({
     await form.getByLabel("句子", { exact: true }).fill(body);
     await form.getByLabel(/出处/).fill(source);
     await form.getByRole("button", { name: "存下这句" }).click();
-    await expect(page.getByRole("blockquote").filter({ hasText: body })).toBeVisible();
+    await expect(
+      page.getByRole("blockquote").filter({ hasText: body }),
+    ).toBeVisible();
   }
   const checkRoomChrome = async (width: number) => {
     const credit = page.getByRole("link", { name: "查看背景摄影署名" });
@@ -111,6 +113,8 @@ test("bookcase and private notebook work on desktop and mobile", async ({
     await expect(
       page.getByRole("link", { name: "翻开《山川手记》" }),
     ).toBeVisible();
+    await expect(page.locator(".rail-paging")).toHaveCount(0);
+    await expect(page.locator(".quote-preview")).toContainText("江流天地外");
     await checkRoomChrome(width);
     const horizontalOverflow = () =>
       page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
@@ -161,8 +165,46 @@ test("bookcase and private notebook work on desktop and mobile", async ({
     await dialog.getByRole("button", { name: "确认删除" }).click();
     await expect(dialog).toHaveCount(0);
   };
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "复制摘句" }).first().click();
+  await expect(page.getByText("已复制", { exact: true })).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.replaceAll("\r\n", "\n")).toBe(
+    "江流天地外，山色有无中。\n—— 王维《汉江临泛》",
+  );
   await cancelAndDelete("删除摘句");
   await expect(page.getByRole("blockquote")).toHaveCount(1);
+  await page.goto("/library");
+  await page.getByRole("link", { name: "编辑个人资料" }).click();
+  await expect(page.getByRole("button", { name: "保存资料" })).toBeDisabled();
+  await page
+    .getByLabel("上传公开头像")
+    .setInputFiles("public/art/landscapes/fanal.webp");
+  await expect(page.getByText("公开头像已更新")).toBeVisible();
+  await page.getByLabel("昵称").fill("山岚");
+  await page.getByLabel("个人简介").fill("周末读书，也去山里散步。");
+  await expect(page.locator(".profile-id strong")).toHaveText("山岚");
+  await page.getByRole("button", { name: "保存资料" }).click();
+  await expect(page.getByText("个人资料已保存")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".profile-face img")).toHaveAttribute(
+    "src",
+    /^\/api\/media\//,
+  );
+  await expect(page.getByLabel("昵称")).toHaveValue("山岚");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+    if (process.env.ROOM_PREVIEWS)
+      await page.screenshot({
+        path: `dist-temp/profile-${width}.png`,
+        fullPage: true,
+      });
+  }
   await page.goto("/library");
   await cancelAndDelete("删除笔记");
   await expect(page.locator(".recent-note-row")).toHaveCount(0);
@@ -171,4 +213,56 @@ test("bookcase and private notebook work on desktop and mobile", async ({
   await expect(page.locator(".edition-item")).toHaveCount(books - 1);
   await page.reload();
   await expect(page.locator(".edition-item")).toHaveCount(books - 1);
+});
+
+test("manage an empty book from its cover through to deletion", async ({
+  page,
+  baseURL,
+}) => {
+  const signup = await page.request.post("/api/auth/sign-up/email", {
+    headers: { Origin: baseURL! },
+    data: {
+      name: "山风",
+      email: `draft-${Date.now()}@example.test`,
+      password: "local-draft-test",
+    },
+  });
+  expect(signup.ok()).toBeTruthy();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/library/new");
+  await page.getByLabel("书名", { exact: true }).fill("风过山岗");
+  await page
+    .getByLabel("选择图片", { exact: true })
+    .setInputFiles("public/art/landscapes/peyto.webp");
+  await expect(page.locator(".proof .book-object")).toHaveAttribute(
+    "data-style",
+    "image",
+  );
+  await page.getByRole("button", { name: "创建书籍" }).click();
+  const write = page.getByRole("button", { name: "写第一篇笔记" });
+  await expect(write).toBeVisible();
+  await expect(page.locator(".book-heading .book-object")).toHaveAttribute(
+    "data-style",
+    "image",
+  );
+  const manage = page.url();
+  await page.goto("/library");
+  await page.getByRole("link", { name: "翻开《风过山岗》" }).click();
+  await page.getByRole("link", { name: "开始写作" }).click();
+  await write.click();
+  await expect(page.getByLabel("笔记标题")).toBeVisible();
+  await page.goto(manage);
+  await expect(page.locator(".chapter-note")).toHaveCount(1);
+  await page.getByRole("button", { name: "改名", exact: true }).click();
+  await page.getByLabel("章节新名称").fill("暮色");
+  await page.getByRole("button", { name: "确认改名" }).click();
+  await expect(page.getByRole("heading", { name: "暮色" })).toBeVisible();
+  await page.getByRole("button", { name: "删除章节" }).click();
+  await page.getByRole("button", { name: "确认删除" }).click();
+  await expect(write).toBeVisible();
+  await page.getByText("编辑书籍、封面与公开范围").click();
+  await page.getByRole("button", { name: "删除书籍" }).click();
+  await page.getByRole("button", { name: "确认删除" }).click();
+  await expect(page).toHaveURL(/\/library$/);
+  await expect(page.getByText("书架还是空的。")).toBeVisible();
 });

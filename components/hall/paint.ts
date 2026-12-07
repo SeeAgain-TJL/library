@@ -744,8 +744,8 @@ function paintWallCover(
   c.scale(tileW / w, tileH / h);
   fill(
     c,
-    art.jackets.get(jacketSrc(index)) ??
-      art.covers.get(ex.id) ??
+    art.covers.get(ex.id) ??
+      art.jackets.get(jacketSrc(index)) ??
       art.plates[ex.art],
     0,
     0,

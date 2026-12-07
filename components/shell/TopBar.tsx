@@ -31,7 +31,7 @@ const sections = [
 
 export function TopBar({ viewer }: { viewer: Viewer }) {
   const path = usePathname();
-  const roomSearch = path === "/library" || path === "/library/clippings";
+  const roomSearch = path.startsWith("/library");
   return (
     <header className="topbar" data-room-search={roomSearch || undefined}>
       <div className="topbar-inner">

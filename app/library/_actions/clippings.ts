@@ -26,6 +26,7 @@ export async function saveClipping(
     });
     await storeClipping(actor, idSchema.parse(id), entry, editing);
     revalidatePath("/library/clippings");
+    revalidatePath("/library");
     return null;
   });
 }
@@ -34,5 +35,6 @@ export async function removeClipping(id: string) {
   return asActor(async (actor) => {
     await deleteClipping(actor, idSchema.parse(id));
     revalidatePath("/library/clippings");
+    revalidatePath("/library");
   });
 }

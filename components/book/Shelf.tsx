@@ -7,7 +7,9 @@ import {
   ChevronRight,
   GalleryHorizontalEnd,
   List,
-  BookOpen,
+  PencilLine,
+  LockKeyhole,
+  Globe2,
 } from "lucide-react";
 import { BookPeek } from "./BookPeek";
 import type { BookSummary } from "@/lib/dal/books";
@@ -36,7 +38,7 @@ export function Shelf({
   const [edges, setEdges] = useState({ before: false, after: false });
   useEffect(() => {
     const row = rail.current;
-    if (!row || list) return;
+    if (!row || list || manage) return;
     function measure() {
       if (!row) return;
       const before = row.scrollLeft > 2;
@@ -53,7 +55,7 @@ export function Shelf({
       observer.disconnect();
       row.removeEventListener("scroll", measure);
     };
-  }, [list, books.length]);
+  }, [list, books.length, manage]);
   function move(direction: number) {
     const row = rail.current;
     const bay = row?.firstElementChild;
@@ -71,13 +73,23 @@ export function Shelf({
         {title && <h2>{title}</h2>}
         {books.length > 0 && (
           <div className="shelf-switch" role="group" aria-label="馆藏视图">
-            <button aria-pressed={!list} onClick={() => setList(false)}>
+            <button
+              aria-label="书架"
+              title="书架"
+              aria-pressed={!list}
+              onClick={() => setList(false)}
+            >
               <GalleryHorizontalEnd size={15} />
-              书架
+              <span>书架</span>
             </button>
-            <button aria-pressed={list} onClick={() => setList(true)}>
+            <button
+              aria-label="目录"
+              title="目录"
+              aria-pressed={list}
+              onClick={() => setList(true)}
+            >
               <List size={16} />
-              目录
+              <span>目录</span>
             </button>
           </div>
         )}
@@ -85,9 +97,15 @@ export function Shelf({
       {books.length === 0 ? (
         manage ? (
           <div className="study-empty-shelf">
-            <BookOpen size={30} strokeWidth={1.3} />
+            <div className="empty-volumes" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
             <p>书架还是空的。</p>
-            <Link href="/library/new">装订第一本书 →</Link>
+            <Link className="folio-btn" href="/library/new">
+              创建第一本书
+            </Link>
           </div>
         ) : (
           <p className="quiet-empty">这里暂时没有书籍。</p>
@@ -123,6 +141,7 @@ export function Shelf({
                     href={href}
                     prefetch={false}
                     className="edition-object"
+                    title={book.title}
                     aria-label={`翻开《${book.title}》`}
                     aria-haspopup="dialog"
                     onNavigate={openBook}
@@ -144,57 +163,57 @@ export function Shelf({
                     )}
                   </Link>
                   <div className="edition-info">
-                    <Link
-                      className="edition-title"
-                      href={href}
-                      prefetch={false}
-                      aria-haspopup="dialog"
-                      onNavigate={openBook}
-                    >
-                      {book.title}
-                    </Link>
-                    <div className="edition-meta">
-                      <span>
-                        {manage
-                          ? book.visibility === "private"
-                            ? "仅自己可见"
-                            : "公开"
-                          : book.owner.name}
-                      </span>
-                      {manage ? (
+                    {(list || !manage) && (
+                      <Link
+                        className="edition-title"
+                        href={href}
+                        prefetch={false}
+                        aria-haspopup="dialog"
+                        onNavigate={openBook}
+                      >
+                        {book.title}
+                      </Link>
+                    )}
+                    {manage ? (
+                      <div className="shelf-management">
                         <Link
                           className="shelf-notes"
                           href={editPath(book.id) + "#contents"}
                           aria-label={`查看《${book.title}》的全部笔记`}
                         >
+                          {book.visibility === "private" ? (
+                            <LockKeyhole size={14} aria-label="仅自己可见" />
+                          ) : (
+                            <Globe2 size={14} aria-label="公开" />
+                          )}
                           {book.noteCount} 篇笔记
                         </Link>
-                      ) : (
+                        <Link
+                          className="folio-icon"
+                          title="管理书籍"
+                          href={editPath(book.id)}
+                          aria-label={`编辑《${book.title}》`}
+                        >
+                          <PencilLine size={16} />
+                        </Link>
+                        <DeleteEntry
+                          kind="book"
+                          id={book.id}
+                          title={book.title}
+                        />
+                      </div>
+                    ) : (
+                      <div className="edition-meta">
+                        <span>{book.owner.name}</span>
                         <span>{book.noteCount} 篇</span>
-                      )}
-                      {manage && (
-                        <div className="shelf-management">
-                          <Link
-                            className="shelf-edit"
-                            href={editPath(book.id)}
-                            aria-label={`编辑《${book.title}》`}
-                          >
-                            管理
-                          </Link>
-                          <DeleteEntry
-                            kind="book"
-                            id={book.id}
-                            title={book.title}
-                          />
-                        </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 </li>
               );
             })}
           </ul>
-          {!list && (edges.before || edges.after) && (
+          {!manage && !list && (edges.before || edges.after) && (
             <div className="rail-paging">
               <button
                 aria-label="向前浏览书架"

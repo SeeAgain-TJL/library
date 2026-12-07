@@ -236,7 +236,7 @@ export function NightHall({ exhibits }: { exhibits: Exhibit[] }) {
               aria-label={ex.title}
               onClick={() => go(i)}
               style={{
-                backgroundImage: `linear-gradient(180deg, #08101388, transparent 22%, transparent 44%, #080f14e8), url(${jacketSrc(i)})`,
+                backgroundImage: `linear-gradient(180deg, #08101388, transparent 22%, transparent 44%, #080f14e8), url(${ex.cover ?? jacketSrc(i)})`,
               }}
             >
               <small>

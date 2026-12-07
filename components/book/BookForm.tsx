@@ -1,30 +1,60 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { storeBook, removeBook } from "@/app/library/_actions/books";
+import { Check, ChevronDown, ImagePlus } from "lucide-react";
+import { storeBook } from "@/app/library/_actions/books";
 import type { BookSummary } from "@/lib/dal/books";
 import { Cover } from "./Cover";
-import Upload from "@/components/ui/Upload";
+import { uploadFile } from "@/components/ui/Upload";
 import { editPath } from "@/lib/routes";
-export default function BookForm({ book }: { book?: BookSummary }) {
-  const router = useRouter(),
-    [title, setTitle] = useState(book?.title ?? ""),
-    [color, setColor] = useState(book?.color ?? "#345440"),
-    [style, setStyle] = useState<BookSummary["coverStyle"]>(
-      book?.coverStyle ?? "classic",
-    ),
-    [cover, setCover] = useState(book?.coverUrl ?? null),
-    [asset, setAsset] = useState<string | null | undefined>(undefined),
-    [msg, setMsg] = useState(""),
-    [busy, setBusy] = useState(false);
+import {
+  landscapes,
+  landscapeNames,
+  landscapeUrl,
+  naturalJacket,
+  type Landscape,
+} from "@/lib/landscapes";
+
+export default function BookForm({
+  book,
+  initialStyle = "alps",
+}: {
+  book?: BookSummary;
+  initialStyle?: Landscape;
+}) {
+  const router = useRouter();
+  const [title, setTitle] = useState(book?.title ?? ""),
+    [style, setChoice] = useState<Landscape>(
+      book ? naturalJacket(book.coverStyle, book.title) : initialStyle,
+    );
+  const [cover, setCover] = useState(book?.coverUrl ?? null),
+    [asset, setAsset] = useState<string | null | undefined>(undefined);
+  const [busy, setBusy] = useState<"save" | "upload" | null>(null),
+    [msg, setMsg] = useState("");
+
+  const color = book?.color ?? "#305653";
   return (
-    <div className="binding">
+    <div className="book-composer">
+      <div className="proof">
+        <Cover
+          book={{
+            title: title.trim() || "未题名",
+            color,
+            coverStyle: style,
+            coverUrl: cover,
+          }}
+        />
+      </div>
       <form
-        className="form"
+        className="folio-form book-fields"
+        onChange={() => setMsg("")}
         onSubmit={async (e) => {
           e.preventDefault();
+          if (busy) return;
           const f = new FormData(e.currentTarget);
-          setBusy(true);
+          setBusy("save");
+          setMsg("");
+          let leaving = false;
           try {
             const r = await storeBook(book?.id ?? null, {
               title,
@@ -38,13 +68,15 @@ export default function BookForm({ book }: { book?: BookSummary }) {
             if (!r.ok) setMsg(r.error);
             else {
               setMsg("书籍已保存");
-              if (!book) router.push(editPath(r.data));
-              router.refresh();
+              if (!book) {
+                router.replace(editPath(r.data));
+                leaving = true;
+              } else router.refresh();
             }
           } catch {
             setMsg("保存失败，请重试");
           } finally {
-            setBusy(false);
+            if (!leaving) setBusy(null);
           }
         }}
       >
@@ -53,123 +85,119 @@ export default function BookForm({ book }: { book?: BookSummary }) {
           <input
             required
             maxLength={80}
+            readOnly={busy === "save"}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="为新书题名"
+            placeholder="给这本书起个名字"
           />
         </label>
-        <label>
-          内容简介
-          <textarea
-            name="description"
-            defaultValue={book?.description}
-            maxLength={500}
-            rows={3}
-          />
-        </label>
-        <div className="pair">
-          <label>
-            装帧图案
-            <select
-              value={style}
-              onChange={(e) => setStyle(e.target.value as typeof style)}
+        <fieldset className="jacket-picker" disabled={!!busy}>
+          <legend>封面</legend>
+          <div className="jacket-options">
+            {landscapes.map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-label={landscapeNames[key]}
+                title={landscapeNames[key]}
+                aria-pressed={!cover && key === style}
+                style={{ backgroundImage: `url(${landscapeUrl(key)})` }}
+                onClick={() => {
+                  setChoice(key);
+                  setCover(null);
+                  setAsset(null);
+                  setMsg("");
+                }}
+              >
+                {!cover && key === style && <Check size={18} />}
+              </button>
+            ))}
+          </div>
+          <div className="jacket-source">
+            <label>
+              <ImagePlus size={16} />
+              {busy === "upload" ? "上传中…" : "上传封面图片"}
+              <input
+                aria-label="选择图片"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                onChange={async (event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (!file) return;
+                  setBusy("upload");
+                  try {
+                    const data = await uploadFile(file, "cover");
+                    setCover(data.url);
+                    setAsset(data.id);
+                    setMsg("");
+                  } catch (error) {
+                    setMsg(error instanceof Error ? error.message : "上传失败");
+                  } finally {
+                    setBusy(null);
+                  }
+                }}
+              />
+            </label>
+            <a
+              href="/art/landscapes/CREDITS.txt"
+              target="_blank"
+              rel="noopener"
             >
-              <option value="classic">植物标本</option>
-              <option value="geometric">星轨</option>
-              <option value="minimal">潮汐</option>
-              <option value="arcade">拱廊</option>
-              <option value="weave">经纬</option>
-              <option value="folio">纸标</option>
-              {style === "image" && <option value="image">自定义</option>}
-            </select>
-          </label>
-          <label>
-            封面颜色
-            <input
-              type="color"
-              value={color}
-              onChange={(e) => setColor(e.target.value)}
-            />
-          </label>
-        </div>
-        <Upload
-          kind="cover"
-          onDone={(d) => {
-            setCover(d.url);
-            setAsset(d.id);
-          }}
-        />
-        {cover && (
-          <button
-            type="button"
-            className="textbtn"
-            onClick={() => {
-              setCover(null);
-              setAsset(null);
-            }}
-          >
-            移除封面图片
-          </button>
-        )}
+              摄影署名
+            </a>
+          </div>
+        </fieldset>
         <label>
           可见范围
           <select
             name="visibility"
+            disabled={busy === "save"}
             defaultValue={book?.visibility ?? "private"}
           >
-            <option value="private">私有 · 仅自己可见</option>
-            <option value="public">公开 · 展示已发布笔记</option>
+            <option value="private">仅自己可见</option>
+            <option value="public">公开展示已发布笔记</option>
           </select>
         </label>
-        <label>
-          书籍链接名 <small>可选，留空自动生成</small>
-          <input
-            name="slug"
-            defaultValue={book?.slug}
-            maxLength={60}
-            pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          />
-        </label>
-        <button className="btn" disabled={busy}>
-          {book ? "保存装帧" : "创建书籍"}
-        </button>
-        <small role="status">{msg}</small>
-        {book && (
-          <button
-            className="danger textbtn"
-            disabled={busy}
-            type="button"
-            onClick={async () => {
-              if (!confirm("永久删除整本书及全部笔记？")) return;
-              setBusy(true);
-              try {
-                const r = await removeBook(book.id);
-                if (r.ok) {
-                  router.replace("/library");
-                  router.refresh();
-                } else setMsg(r.error);
-              } catch {
-                setMsg("删除失败");
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            删除整本书
-          </button>
-        )}
-      </form>
-      <div className="proof">
-        <p className="eyebrow">封面预览</p>
-        <Cover
-          book={{
-            title: title || "未题名",
-            color,
-            coverStyle: style,
-            coverUrl: cover,
+        <details
+          className="book-options"
+          onInvalidCapture={(e) => {
+            e.currentTarget.open = true;
           }}
-        />
-      </div>
+        >
+          <summary>
+            简介与自定义链接
+            <ChevronDown size={16} />
+          </summary>
+          <label>
+            内容简介
+            <textarea
+              name="description"
+              readOnly={busy === "save"}
+              defaultValue={book?.description}
+              maxLength={500}
+              rows={3}
+            />
+          </label>
+          <label>
+            书籍链接名
+            <input
+              name="slug"
+              readOnly={busy === "save"}
+              placeholder="留空自动生成"
+              defaultValue={book?.slug}
+              maxLength={60}
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            />
+          </label>
+        </details>
+        <div className="form-end">
+          <span role="status">{msg}</span>
+          <button className="folio-btn" disabled={!!busy}>
+            {busy === "save" ? "正在保存…" : book ? "保存装帧" : "创建书籍"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

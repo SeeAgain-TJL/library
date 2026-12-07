@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { BookSummary } from "@/lib/dal/books";
 import type { ShelfEntry } from "@/lib/dal/shelf";
-import { bookPath } from "@/lib/routes";
+import { bookPath, editPath } from "@/lib/routes";
 import { Cover } from "./Cover";
 
 type Turn = { from: number; to: number; sequence: number };
@@ -203,8 +203,16 @@ export function BookPeek({
                     {manage ? "这本书还没有笔记。" : "暂时没有公开笔记。"}
                   </p>
                 )}
-                <Link href={base} className="sample-read">
-                  完整目录 <ArrowRight size={16} />
+                <Link
+                  href={manage ? editPath(book.id) + "#contents" : base}
+                  className="sample-read"
+                >
+                  {manage
+                    ? entries.length
+                      ? "管理笔记"
+                      : "开始写作"
+                    : "完整目录"}{" "}
+                  <ArrowRight size={16} />
                 </Link>
               </>
             )}

@@ -1,18 +1,5 @@
 /** The exhibition's removable dust jackets; never replace the work or its original plate. */
-const landscapes = [
-  "alps",
-  "cloud-pines",
-  "peyto",
-  "glacier",
-  "dune",
-  "iceberg",
-  "pukaki",
-  "huangshan",
-  "fanal",
-  "coast",
-  "lake",
-  "lagoon",
-] as const;
+import { landscapes } from "@/lib/landscapes";
 
 export const JACKET_RATIO = 2 / 3;
 export const jacketSrc = (index: number) =>

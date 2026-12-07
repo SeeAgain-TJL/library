@@ -1,0 +1,53 @@
+.book-object.landscape-book {
+  aspect-ratio: 2 / 3;
+}
+.book-object.landscape-book .bound-front {
+  background-size: cover;
+  background-position: center;
+  color: white;
+  border-radius: 3px 7px 7px 3px;
+  box-shadow:
+    inset 0 0 0 1px #1026222b,
+    inset 2px 1px 1px #ffffff66;
+}
+.landscape-book .bound-front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #081d27cf 0%, #102e429b 29%, #0f213600 64%),
+    linear-gradient(120deg, #fffbef26, transparent 33%);
+}
+.landscape-book .bound-front::after {
+  background: linear-gradient(
+    90deg,
+    #0006,
+    #ffffff30 1.8%,
+    transparent 3.6%,
+    #0004 5.8%,
+    #ffffff40 6.6%,
+    transparent 9%
+  );
+}
+.book-object.landscape-book .bound-title {
+  left: 13%;
+  right: 9%;
+  top: auto;
+  bottom: 10%;
+  font: 600 12.7cqw/1.38 var(--display);
+  text-wrap: balance;
+  text-shadow: 0 1px 5px #081c29a1;
+  letter-spacing: 0.035em;
+}
+.book-object.landscape-book .bound-title[data-length="long"] {
+  font-size: 10cqw;
+  -webkit-line-clamp: 4;
+}
+.landscape-book .bound-pages {
+  border-radius: 2px 6px 6px 2px;
+  transform: translate(3px, 3px);
+  box-shadow:
+    2px 2px 1px #13282142,
+    5px 9px 13px #243b392b,
+    9px 22px 24px -11px #172a2a52;
+}
