@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const width of [1440, 390]) {
+for (const width of [2048, 1440, 390]) {
   test(`first paint has a corridor even before hydration at ${width}px`, async ({
     browser,
     baseURL,
@@ -24,9 +24,17 @@ for (const width of [1440, 390]) {
         width: (el as HTMLImageElement).naturalWidth,
       }));
       expect(image.src).toContain(
-        width > 720 ? "entrance-desktop" : "entrance-mobile",
+        width > 1440
+          ? "entrance-desktop-wide"
+          : width > 720
+            ? "entrance-desktop"
+            : "entrance-mobile",
       );
-      expect(image.width).toBeGreaterThan(300);
+      expect(image.width).toBeGreaterThanOrEqual(width);
+      await expect(page.locator("body > .foot")).toBeHidden();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollHeight),
+      ).toBeLessThanOrEqual(851);
     } finally {
       await ctx.close();
     }
@@ -66,7 +74,7 @@ test("bookcase and private notebook work on desktop and mobile", async ({
     await form.getByLabel("句子", { exact: true }).fill(body);
     await form.getByLabel(/出处/).fill(source);
     await form.getByRole("button", { name: "存下这句" }).click();
-    await expect(page.getByText(body, { exact: true })).toBeVisible();
+    await expect(page.getByRole("blockquote").filter({ hasText: body })).toBeVisible();
   }
   const checkRoomChrome = async (width: number) => {
     const credit = page.getByRole("link", { name: "查看背景摄影署名" });
@@ -140,4 +148,27 @@ test("bookcase and private notebook work on desktop and mobile", async ({
     );
     await edit.getByRole("button", { name: "取消" }).click();
   }
+  const cancelAndDelete = async (label: string) => {
+    const trigger = page
+      .getByRole("button", { name: label, exact: true })
+      .first();
+    await trigger.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: "取消" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await trigger.click();
+    await dialog.getByRole("button", { name: "确认删除" }).click();
+    await expect(dialog).toHaveCount(0);
+  };
+  await cancelAndDelete("删除摘句");
+  await expect(page.getByRole("blockquote")).toHaveCount(1);
+  await page.goto("/library");
+  await cancelAndDelete("删除笔记");
+  await expect(page.locator(".recent-note-row")).toHaveCount(0);
+  const books = await page.locator(".edition-item").count();
+  await cancelAndDelete("删除书籍");
+  await expect(page.locator(".edition-item")).toHaveCount(books - 1);
+  await page.reload();
+  await expect(page.locator(".edition-item")).toHaveCount(books - 1);
 });

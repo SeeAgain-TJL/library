@@ -44,74 +44,79 @@ export default async function Clippings({
           仅自己可见
         </span>
       </header>
-      <div className="clip-layout" data-compose={compose}>
-        {compose && (
+      <div className="room-desk">
+        <div className="clip-layout" data-compose={compose}>
+          {compose && (
+            <section
+              className="clip-compose"
+              id="clip-compose"
+              aria-labelledby="compose-title"
+            >
+              <h2 id="compose-title">
+                <Feather size={19} />
+                摘一句
+              </h2>
+              <ClippingForm
+                key={featured ? "verse" : "blank"}
+                initial={featured ? featuredVerse : undefined}
+              />
+            </section>
+          )}
           <section
-            className="clip-compose"
-            id="clip-compose"
-            aria-labelledby="compose-title"
+            className="clip-collection"
+            aria-labelledby="collection-title"
           >
-            <h2 id="compose-title">
-              <Feather size={19} />
-              摘一句
-            </h2>
-            <ClippingForm
-              key={featured ? "verse" : "blank"}
-              initial={featured ? featuredVerse : undefined}
-            />
-          </section>
-        )}
-        <section className="clip-collection" aria-labelledby="collection-title">
-          <div className="clip-section-head">
-            <h2 id="collection-title">
-              <Bookmark size={18} />
-              收下的句子
-            </h2>
-            {entry && <Link href={base}>查看全部摘句 ↗</Link>}
-            {!compose && !entry && (
-              <Link href={base + "#clip-compose"}>摘一句 ↗</Link>
-            )}
-          </div>
-          {entries.length === 0 ? (
-            <p className="clip-empty">
-              {entry
-                ? "找不到这条摘句。"
-                : page > 1
-                  ? "这一页没有摘句。"
-                  : "还没有摘句。遇到想留下的文字，抄在这里。"}
-            </p>
-          ) : (
-            <ul className="clipping-list">
-              {entries.slice(0, clippingPageSize).map((item) => (
-                <ClippingCard
-                  key={item.id}
-                  entry={item}
-                  date={formatDate(item.createdAt)}
-                />
-              ))}
-            </ul>
-          )}
-          {!entry && (page > 1 || entries.length > clippingPageSize) && (
-            <nav className="clip-pages" aria-label="摘抄分页">
-              {page > 1 && <Link href={`${base}?p=${page - 1}`}>上一页</Link>}
-              <span>第 {page} 页</span>
-              {entries.length > clippingPageSize && (
-                <Link href={`${base}?p=${page + 1}`}>下一页</Link>
+            <div className="clip-section-head">
+              <h2 id="collection-title">
+                <Bookmark size={18} />
+                收下的句子
+              </h2>
+              {entry && <Link href={base}>查看全部摘句 ↗</Link>}
+              {!compose && !entry && (
+                <Link href={base + "#clip-compose"}>摘一句 ↗</Link>
               )}
-            </nav>
-          )}
-        </section>
+            </div>
+            {entries.length === 0 ? (
+              <p className="clip-empty">
+                {entry
+                  ? "找不到这条摘句。"
+                  : page > 1
+                    ? "这一页没有摘句。"
+                    : "还没有摘句。遇到想留下的文字，抄在这里。"}
+              </p>
+            ) : (
+              <ul className="clipping-list">
+                {entries.slice(0, clippingPageSize).map((item) => (
+                  <ClippingCard
+                    key={item.id}
+                    entry={item}
+                    date={formatDate(item.createdAt)}
+                  />
+                ))}
+              </ul>
+            )}
+            {!entry && (page > 1 || entries.length > clippingPageSize) && (
+              <nav className="clip-pages" aria-label="摘抄分页">
+                {page > 1 && <Link href={`${base}?p=${page - 1}`}>上一页</Link>}
+                <span>第 {page} 页</span>
+                {entries.length > clippingPageSize && (
+                  <Link href={`${base}?p=${page + 1}`}>下一页</Link>
+                )}
+              </nav>
+            )}
+          </section>
+        </div>
+        <footer className="space-credits">
+          <a
+            href="/art/bamboo-credits.txt"
+            aria-label="查看背景摄影署名"
+            target="_blank"
+            rel="noopener"
+          >
+            摄影署名 ↗
+          </a>
+        </footer>
       </div>
-      <footer className="space-credits">
-        <a
-          href="/art/landscapes/CREDITS.txt"
-          aria-label="查看背景摄影署名"
-          target="_blank"
-          rel="noopener"
-        >
-          摄影署名 ↗
-        </a>
-      </footer>
     </div>
   );
 }

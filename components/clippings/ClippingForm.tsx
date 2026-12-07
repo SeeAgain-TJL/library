@@ -2,6 +2,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { BookmarkPlus, Check, Pencil } from "lucide-react";
 import { saveClipping } from "@/app/library/_actions/clippings";
+import { DeleteEntry } from "@/components/ui/DeleteEntry";
 import { createId } from "@/lib/utils/id";
 type Entry = { body: string; source: string };
 
@@ -131,6 +132,7 @@ export function ClippingCard({
               <Pencil size={15} />
               编辑
             </button>
+            <DeleteEntry kind="clipping" id={entry.id} title={entry.body} />
           </footer>
         </>
       )}

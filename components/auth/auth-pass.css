@@ -247,3 +247,23 @@ body:has(.grove-pass) .topbar :is(.brand, .sticker, .topnav) {
     min-height: 44px;
   }
 }
+/* A lakeside window and a full-height reader card frame the account forms. */
+body:has(.grove-pass) { min-height: 100svh; display: flex; flex-direction: column; }
+body:has(.grove-pass) > #main { display: flex; flex: 1; }
+body:has(.grove-pass) > .foot { display: none; }
+.grove-pass {
+  flex: 1; width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0;
+  grid-template-columns: minmax(0, 1.06fr) minmax(390px, .94fr);
+  background: radial-gradient(ellipse at 100% 4%, #dce8e8, transparent 62%), #f8f6ed;
+}
+.grove-pass-art { background-position: 46% center; box-shadow: inset -1px 0 #203b4130; }
+.grove-pass-panel { max-width: 580px; padding: clamp(32px, 4vw, 68px); }
+.grove-pass-heading { border-bottom: 1px solid #baccc8; padding-bottom: 18px; }
+.grove-tabs { background: #dce8e5; }
+.grove-tabs a[aria-current] { background: #fffdf5; }
+.grove-submit button { background: #244f55; }
+@media (max-width: 720px) {
+  .grove-pass { grid-template-columns: 1fr; grid-template-rows: minmax(118px, 1fr) auto; }
+  .grove-pass-art { min-height: 0; background-position: center 40%; }
+  .grove-pass-panel { padding: 20px max(6%, calc((100vw - 440px) / 2)) 23px; max-width: none; }
+}

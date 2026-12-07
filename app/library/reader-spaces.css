@@ -552,3 +552,143 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* A photographic spine and a working desk share the full available page. */
+body:has(.reader-space) {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.reader-space) > #main { flex: 1; display: flex; }
+body:has(.reader-space) > .foot { display: none; }
+body:has(.reader-space) { background: #eeeee5; }
+.workspace:has(> .reader-space) {
+  width: 100%; max-width: none; padding: 0; min-height: 0; display: flex;
+}
+.reader-space {
+  flex: 1; min-width: 0;
+  --room-ink: #183e40; --room-muted: #526662; --room-line: #c6d1c3;
+  --room-paper: #fffcf3;
+}
+.reader-space .space-cover { border-radius: 0; box-shadow: none; }
+.reader-space .space-cover::after { width: 18px; height: 55px; background: #f5bd75; }
+.room-desk { min-width: 0; }
+.space-credits { margin: 16px 0 0; border-top: 1px solid var(--room-line); }
+.space-credits a { min-height: 40px; }
+.study-room {
+  display: grid; grid-template-columns: minmax(290px, .74fr) minmax(0, 1.65fr);
+  background: radial-gradient(ellipse at 98% 4%, #e3eee8, transparent 54%), #f4f3ea;
+}
+.study-room .study-cover {
+  position: sticky; top: 0; align-self: start; min-height: min(720px, 100%);
+  height: calc(100svh - 70px); display: flex; flex-direction: column; justify-content: flex-end;
+  padding: clamp(28px, 3.2vw, 62px); padding-bottom: clamp(38px, 7vh, 96px);
+}
+.study-room .study-cover::before {
+  background-image: linear-gradient(0deg, #0d2e3ef5, #163a50c9 26%, transparent 68%), url('/art/fuji-blue-hour.webp');
+  background-position: center, 47% center;
+}
+.study-room .space-cover h1 { max-width: 100%; font-size: clamp(36px, 3.4vw, 68px); margin: 14px 0; text-wrap: balance; }
+.study-room .room-desk { display: flex; flex-direction: column; padding: clamp(26px, 3.1vw, 64px); }
+.study-layout { grid-template-columns: 1fr; gap: clamp(32px, 4vh, 60px); margin: 0; }
+.study-layout .shelf-heading { border-bottom: 1px solid var(--room-line); padding-bottom: 13px; }
+.study-room .edition-shelf .print-rail { grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr)); }
+.study-room .edition-shelf .print-rail .edition-item { overflow: visible; border: 0; border-radius: 4px; background: transparent; box-shadow: none; }
+.study-room .edition-shelf .print-rail .edition-item .edition-object {
+  border-radius: 8px 8px 2px 2px; height: clamp(185px, 15vw, 278px);
+  border: 1px solid #becdc2; background: radial-gradient(at 24% 12%, #fffbea, transparent 72%), #dae2d8;
+}
+.study-room .edition-shelf .print-rail .edition-info { padding: 10px 2px 0; background: transparent; }
+.study-room .edition-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; }
+.shelf-management { display: flex; align-items: center; gap: 12px; }
+.shelf-management .shelf-edit { margin: 0; }
+.study-empty-shelf { border: 1px dashed #99ada0; border-radius: 6px; background: repeating-linear-gradient(0deg, #fff9 0 1px, transparent 1px 36px), #e6ebe1; }
+.study-side { border-top: 0; order: initial; }
+.study-side .recent-writing { padding: 0; }
+.study-side .recent-writing > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 10px; }
+.study-side .recent-note-row { display: flex; align-items: center; min-width: 0; background: #fffdf5; border-left: 3px solid #739a91; padding: 6px 12px; box-shadow: 0 1px 0 #cbd3c5; }
+.study-side .recent-note-row a { min-width: 0; flex: 1; padding: 4px; border: 0; }
+.study-side .recent-note-row a > svg { display: none; }
+.study-profile { border-top: 1px solid var(--room-line); margin-top: 18px; }
+.study-room .space-credits { margin-top: auto; }
+/* A forest panorama above the two leaves of a sewn notebook. */
+.clip-room {
+  display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at 8% 90%, #c8d6c9, transparent 58%), #dfe7da;
+}
+.clip-room .clip-cover { padding: clamp(24px, 3.2vw, 58px) max(5%, calc((100% - 1420px) / 2)); }
+.clip-room .clip-cover::before {
+  background-image: linear-gradient(90deg, #102e2bee, #15342f9c 38%, #16342724 76%), url('/art/bamboo-grove.webp');
+  background-size: cover; background-position: center, center 46%;
+}
+.clip-room .room-desk {
+  width: min(90%, 1420px); margin: -16px auto 0; z-index: 1;
+  padding-bottom: 10px; flex: 1; display: flex; flex-direction: column;
+}
+.clip-room .clip-layout {
+  flex: 1; width: 100%; align-items: stretch; gap: 0; margin: 0; min-width: 0;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.3fr);
+  border: 1px solid #8c9f8b; border-bottom: 4px double #a4ad95;
+  border-radius: 6px 13px 12px 6px; background: #f9f7ed;
+  box-shadow: 0 6px 0 -3px #eff1e3, 0 9px 0 -5px #9ea991, 0 14px 32px -19px #25453866;
+}
+.clip-room .clip-layout[data-compose="false"] { grid-template-columns: 1fr; }
+.clip-compose, .clip-collection { min-width: 0; padding: clamp(22px, 3.1vw, 58px); }
+.clip-compose {
+  position: relative; border: 0; border-radius: 6px 0 0 5px; box-shadow: none;
+  background: linear-gradient(to left, #cbc4b864, transparent 14px), #fffdf5;
+}
+.clip-compose::after {
+  content: ''; position: absolute; right: -3px; top: 25px; bottom: 25px; width: 6px;
+  background: repeating-linear-gradient(174deg, transparent 0 16px, #9a8c7199 17px 20px, transparent 21px 34px);
+  pointer-events: none;
+}
+.clip-compose .clipping-form { margin-top: 20px; }
+.clip-compose .clipping-form textarea { min-height: clamp(150px, 23vh, 320px); }
+.clip-collection { border-radius: 0 12px 12px 0; background: linear-gradient(90deg, #b8af9b30, transparent 15px), repeating-linear-gradient(transparent 0 35px, #c5c8b63b 35px 36px); }
+.clip-section-head { padding-bottom: 15px; border-bottom: 1px solid #b8c7b4; }
+.clip-room .clipping-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 17px; }
+.clip-room .clipping-card { display: flex; flex-direction: column; min-width: 0; padding: 26px 22px 9px; border-radius: 2px 2px 9px 2px; background: #fffdf4; box-shadow: 2px 4px 0 -1px #d8d9c6; }
+.clip-room .clipping-card::before { position: absolute; top: -1px; right: 18px; width: 11px; height: 20px; clip-path: polygon(0 0,100% 0,100% 100%,50% 76%,0 100%); }
+.clip-room .clipping-card blockquote { flex: 1; overflow-wrap: anywhere; }
+.clip-room .clipping-card footer { justify-content: flex-start; gap: 10px; }
+.clip-room .clipping-card footer > span { margin-right: auto; }
+.clip-room .clip-empty { margin: 0; padding: 30px 12px; border: 0; background: transparent; }
+.clip-room .space-credits { border: 0; margin-top: 7px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .clip-room .clipping-card { transition: transform .22s ease, box-shadow .22s ease; }
+  .clip-room .clipping-card:hover { transform: translateY(-2px); box-shadow: 3px 7px 0 -2px #ccd1bb; }
+  .study-room .edition-object:focus-visible .book-object { transform: perspective(650px) rotateY(-6deg); }
+}
+@media (max-width: 760px) {
+  .study-room { display: flex; flex-direction: column; }
+  .study-room .study-cover { position: relative; align-self: stretch; height: auto; min-height: 230px; padding: 25px 5%; }
+  .study-room .study-cover::before { background-position: center, 50% 42%; }
+  .study-room .room-desk { flex: 1; padding: 22px 5% 0; }
+  .study-room .edition-shelf .print-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .study-side .recent-writing > div { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; }
+  .clip-room .room-desk { width: 94%; margin-top: -10px; }
+  .clip-room .clip-layout { grid-template-columns: 1fr; align-content: start; }
+  .clip-compose { border-radius: 7px 7px 0 0; border-bottom: 1px dashed #b0b69e; }
+  .clip-compose::after { display: none; }
+  .clip-compose .clipping-form textarea { min-height: 104px; }
+  .clip-collection { background-image: repeating-linear-gradient(transparent 0 35px, #c5c8b63b 35px 36px); }
+}
+.reader-space button.delete-entry {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 38px; padding: 2px 4px; color: #705346; background: transparent; border: 0;
+  border-radius: 4px; font: 13px/1.3 var(--sans); cursor: pointer;
+}
+.reader-space button.delete-entry:hover { background: #f0e1d6; color: #7c3028; }
+.reader-space .delete-dialog {
+  width: min(370px, calc(100% - 34px)); margin: auto; padding: 24px;
+  border: 1px solid #a5b4a9; border-radius: 9px; background: #fffdf5;
+  color: #203f3c; box-shadow: 0 18px 70px #19373344; text-align: left; font: 15px/1.6 var(--sans);
+}
+.delete-dialog::backdrop { background: #0f2528a1; }
+.reader-space .delete-dialog h3 { margin: 0 0 10px; color: inherit; font: 600 24px/1.4 var(--display); }
+.reader-space .delete-dialog p { margin: 8px 0; }
+.delete-dialog .delete-title { max-height: 5em; overflow: auto; overflow-wrap: anywhere; color: #526861; }
+.delete-options { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.reader-space .delete-options button { min-height: 42px; padding: 6px 16px; background: #e8ede4; color: #25443e; border: 0; border-radius: 5px; cursor: pointer; }
+.reader-space .delete-options button:last-child { background: #853e32; color: white; }
+@media (pointer: coarse) { .reader-space button.delete-entry { min-height: 44px; } }

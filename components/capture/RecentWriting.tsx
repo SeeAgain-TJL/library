@@ -1,3 +1,4 @@
+import { DeleteEntry } from "@/components/ui/DeleteEntry";
 import Link from "next/link";
 import { ArrowUpRight, History } from "lucide-react";
 import { listOwnRecentNotes } from "@/lib/dal/desk";
@@ -40,15 +41,18 @@ export async function RecentWriting({
       </h2>
       <div>
         {items.map((item) => (
-          <Link key={item.id} href={editNotePath(item.bookId, item.id)}>
-            <span>
-              <small>
-                {item.bookTitle} · {formatShortDate(item.updatedAt)}
-              </small>
-              <strong>{item.title}</strong>
-            </span>
-            <ArrowUpRight size={17} />
-          </Link>
+          <div className="recent-note-row" key={item.id}>
+            <Link href={editNotePath(item.bookId, item.id)}>
+              <span>
+                <small>
+                  {item.bookTitle} · {formatShortDate(item.updatedAt)}
+                </small>
+                <strong>{item.title}</strong>
+              </span>
+              <ArrowUpRight size={17} />
+            </Link>
+            <DeleteEntry kind="note" id={item.id} title={item.title} />
+          </div>
         ))}
       </div>
     </section>

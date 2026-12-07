@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { asActor } from "@/lib/actions/actor";
-import { storeClipping } from "@/lib/dal/clippings";
+import { deleteClipping, storeClipping } from "@/lib/dal/clippings";
 import { idSchema } from "@/lib/validation";
 
 import { ValidationError } from "@/lib/dal/errors";
@@ -27,5 +27,12 @@ export async function saveClipping(
     await storeClipping(actor, idSchema.parse(id), entry, editing);
     revalidatePath("/library/clippings");
     return null;
+  });
+}
+
+export async function removeClipping(id: string) {
+  return asActor(async (actor) => {
+    await deleteClipping(actor, idSchema.parse(id));
+    revalidatePath("/library/clippings");
   });
 }

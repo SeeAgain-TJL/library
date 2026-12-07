@@ -12,7 +12,7 @@
   isolation: isolate;
   height: 100svh;
   min-height: 600px;
-  max-height: 1200px;
+  max-height: none;
   overflow: hidden;
   background: #000;
   color: var(--cream);
@@ -679,6 +679,10 @@ body:has(.night-hall:is([data-phase="boot"], [data-phase="intro"]))
   }
 }
 
+body:has(.night-hall) > .foot {
+  display: none;
+}
+
 /* Server-rendered first frame: hold it at full opacity until a frame has been drawn. */
 .hall-poster,
 .hall-poster img {
@@ -690,20 +694,11 @@ body:has(.night-hall:is([data-phase="boot"], [data-phase="intro"]))
 .hall-poster {
   z-index: 1;
   pointer-events: none;
-  background: #39382e center / cover;
+  background: repeating-radial-gradient(ellipse at 50% 54%, #233533 0 14px, #59605a 15px, #233533 17px 44px);
 }
 .hall-poster img {
   object-fit: cover;
 }
 .night-hall:not([data-phase="boot"]) .hall-poster {
-  opacity: 0;
   visibility: hidden;
-  transition:
-    opacity 300ms ease-out,
-    visibility 0s 300ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  .night-hall:not([data-phase="boot"]) .hall-poster {
-    transition: none;
-  }
 }

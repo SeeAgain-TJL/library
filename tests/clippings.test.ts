@@ -1,5 +1,5 @@
 import { beforeAll, expect, it } from "vitest";
-import { listClippings, storeClipping } from "@/lib/dal/clippings";
+import { deleteClipping, listClippings, storeClipping } from "@/lib/dal/clippings";
 import { NotFoundError, ValidationError } from "@/lib/dal/errors";
 import { makeUser, migrateTestDb, uid } from "./helpers";
 
@@ -25,4 +25,8 @@ it("keeps clippings private and distinguishes retries from conflicting submissio
   const saved = await listClippings(author.id, 1);
   expect(saved).toHaveLength(1);
   expect(saved[0]).toMatchObject({ id, ...entry });
+  await expect(deleteClipping(reader.id, id)).rejects.toThrow(NotFoundError);
+  expect(await listClippings(author.id, 1)).toHaveLength(1);
+  await deleteClipping(author.id, id);
+  expect(await listClippings(author.id, 1)).toHaveLength(0);
 });

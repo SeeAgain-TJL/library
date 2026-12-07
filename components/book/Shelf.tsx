@@ -13,6 +13,7 @@ import { BookPeek } from "./BookPeek";
 import type { BookSummary } from "@/lib/dal/books";
 import type { ShelfEntry } from "@/lib/dal/shelf";
 import { bookPath, editPath } from "@/lib/routes";
+import { DeleteEntry } from "@/components/ui/DeleteEntry";
 import { Cover } from "./Cover";
 
 export function Shelf({
@@ -160,15 +161,32 @@ export function Shelf({
                             : "公开"
                           : book.owner.name}
                       </span>
-                      <span>{book.noteCount} 篇</span>
-                      {manage && (
+                      {manage ? (
                         <Link
-                          className="shelf-edit"
-                          href={editPath(book.id)}
-                          aria-label={`编辑《${book.title}》`}
+                          className="shelf-notes"
+                          href={editPath(book.id) + "#contents"}
+                          aria-label={`查看《${book.title}》的全部笔记`}
                         >
-                          编辑
+                          {book.noteCount} 篇笔记
                         </Link>
+                      ) : (
+                        <span>{book.noteCount} 篇</span>
+                      )}
+                      {manage && (
+                        <div className="shelf-management">
+                          <Link
+                            className="shelf-edit"
+                            href={editPath(book.id)}
+                            aria-label={`编辑《${book.title}》`}
+                          >
+                            管理
+                          </Link>
+                          <DeleteEntry
+                            kind="book"
+                            id={book.id}
+                            title={book.title}
+                          />
+                        </div>
                       )}
                     </div>
                   </div>

@@ -40,7 +40,7 @@ export default function ContentsManager({
     }
   }
   return (
-    <section>
+    <section id="contents">
       <h2>
         章节目录 <i>Contents</i>
       </h2>

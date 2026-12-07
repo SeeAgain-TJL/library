@@ -207,21 +207,19 @@ export function NightHall({ exhibits }: { exhibits: Exhibit[] }) {
         }}
       />
       <canvas ref={canvas} className="hall-canvas" aria-hidden="true" />
-      <picture
-        className="hall-poster"
-        style={{
-          backgroundImage:
-            "url(data:image/webp;base64,UklGRuQBAABXRUJQVlA4INgBAABwCQCdASowAB4APq1GmUqmJCKhtUwAwBWJYwDGCvE1WDR62eWBxkd8jfXlljCxELy1MkjTX981lKGe6jJPFOIvRR0Fk0eJ9AunyqpW6e4aifKECYAA/vXZDB0lutYZSJs0iPcBzQeCp7MqK/om83VH88l8xRdV8ykEJKDHVjOtNjz+8XGPzE8eh81PPFtbOTlmvLM2B/oUQj4Ux2kDbirvc0WrJgEhEH90QmxaQq9mPpbEfFUW+LCLDIwFO9D/KGgne0NEyeFetsd9PKQ/3V6XqyPpx9qKn5Lmslix+GOP1IkZOPsDtbGNQeaF6VQwijfViqshXbLv4eyWVCtljVyOOX1eZ8RNBePpyW5YPU76zjPv/KdrPIv7/1OBoXqo/9yTNv7+ttaCWST+rf9pZCjjfH4b8zCxP70IpCFXiB9eu8PoPwE65pXyb6TGO3V18ZLcvpU64pzGdaJfMIBdbsSwaC4xwBlLZwL8D4mF0KWoVceqpJvUr/vZqmVeDIGINgj7gCMcwNMwIhf959J6tyijnzE06cU7Un0aufD+QB2jySlHBxHi9++CE/5TiwfSBsjcu7n8A5s3QX9ORKGhUoS1BqnMhGtcbs9IEnbkx0LXKRXRgb2SZUAA)",
-        }}
-      >
+      <picture className="hall-poster">
         <source
           media="(max-width: 720px)"
           srcSet="/art/hall-entrance-mobile.webp"
         />
+        <source
+          srcSet="/art/hall-entrance-desktop.webp 1440w, /art/hall-entrance-desktop-wide.webp 2560w"
+          sizes="100vw"
+        />
         <Image
           src="/art/hall-entrance-desktop.webp"
-          width={1120}
-          height={700}
+          width={1440}
+          height={900}
           alt=""
           unoptimized
           loading="eager"

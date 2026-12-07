@@ -1160,3 +1160,11 @@ body {
       rotate(0deg);
   }
 }
+.public-results { max-width: 760px; padding-block: clamp(28px, 6vh, 70px); }
+.public-results h1 { font: 500 clamp(30px, 4vw, 50px)/1.3 var(--display); margin: 18px 0; }
+.public-results form, .public-results li { display: flex; align-items: center; gap: 12px; }
+.public-results input { min-width: 0; flex: 1; padding: 10px 14px; border: 1px solid var(--hair); border-radius: 6px; }
+.public-results button { min-height: 44px; padding: 0 20px; background: var(--accent); color: white; border-radius: 6px; }
+.public-results ul { list-style: none; padding: 0; }
+.public-results li { border-bottom: 1px solid var(--hair); justify-content: space-between; padding-block: 10px; }
+.public-results li a:hover { text-decoration: underline; }

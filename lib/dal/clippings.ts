@@ -56,3 +56,10 @@ export async function storeClipping(
     }
   }
 }
+
+export async function deleteClipping(actor: string, id: string) {
+  const result = await db
+    .delete(clippings)
+    .where(and(eq(clippings.userId, actor), eq(clippings.id, id)));
+  if (!result.changes) throw new NotFoundError("摘抄");
+}

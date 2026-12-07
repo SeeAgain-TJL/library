@@ -50,31 +50,33 @@ export default async function Library() {
           </Link>
         </div>
       </header>
-      <div className="study-layout">
-        <Catalogue title="我的书架" books={books} ownerId={u.id} />
-        <aside className="study-side">
-          <RecentWriting viewer={u.id} />
-          <nav className="study-profile" aria-label="个人资料">
-            <Link href="/library/settings">
-              <Settings2 size={16} />
-              编辑个人资料
-            </Link>
-            <Link href={`/u/${u.username}`}>
-              我的公开主页 <ArrowUpRight size={14} />
-            </Link>
-          </nav>
-        </aside>
+      <div className="room-desk">
+        <div className="study-layout">
+          <Catalogue title="我的书架" books={books} ownerId={u.id} />
+          <aside className="study-side">
+            <RecentWriting viewer={u.id} />
+            <nav className="study-profile" aria-label="个人资料">
+              <Link href="/library/settings">
+                <Settings2 size={16} />
+                编辑个人资料
+              </Link>
+              <Link href={`/u/${u.username}`}>
+                我的公开主页 <ArrowUpRight size={14} />
+              </Link>
+            </nav>
+          </aside>
+        </div>
+        <footer className="space-credits">
+          <a
+            href="/art/fuji-blue-hour-credits.txt"
+            aria-label="查看背景摄影署名"
+            target="_blank"
+            rel="noopener"
+          >
+            摄影署名 ↗
+          </a>
+        </footer>
       </div>
-      <footer className="space-credits">
-        <a
-          href="/art/fuji-blue-hour-credits.txt"
-          aria-label="查看背景摄影署名"
-          target="_blank"
-          rel="noopener"
-        >
-          摄影署名 ↗
-        </a>
-      </footer>
     </div>
   );
 }

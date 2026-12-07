@@ -1,4 +1,14 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+async function pickHallExhibit(page: Page, title: RegExp) {
+  const hall = page.locator(".night-hall");
+  await hall.getByRole("button", { name: /馆藏索引/ }).click();
+  await hall
+    .getByRole("navigation", { name: "展品索引" })
+    .getByRole("button", { name: title })
+    .click();
+}
 const origin = "http://127.0.0.1:10011";
 test("responsive exhibit gallery, search and book opening", async ({
   page,
@@ -8,23 +18,13 @@ test("responsive exhibit gallery, search and book opening", async ({
   await page.goto("/");
   const hall = page.locator(".night-hall");
   await expect(hall).toHaveAttribute("data-phase", "hall");
-  await expect(
-    page.locator("#desk").getByRole("textbox", { name: "快记正文" }),
-  ).toBeVisible();
-  await expect(
-    page.locator("#catalogue").getByRole("heading", { name: "最近的笔记" }),
-  ).toBeVisible();
-  await expect(hall.locator(".hall-backdrop")).toHaveCSS(
-    "background-image",
-    /-1400\.webp/,
-  );
+  await expect(hall.getByRole("heading", { name: "馆藏展厅" })).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  for (let i = 0; i < 3; i++)
-    await hall.getByRole("button", { name: "下一件展品" }).click();
+  await pickHallExhibit(page, /天体与尺度/);
   await expect(hall.locator("#hall-title")).toHaveText("天体与尺度");
   await hall.getByRole("link", { name: /走进去/ }).click();
   await expect(page.getByRole("heading", { name: "天体与尺度" })).toBeVisible();
@@ -270,14 +270,16 @@ test("mobile clipping, private collection and collecting the featured verse", as
     ),
   ).toBe(true);
   await page.goto("/");
-  await page.getByRole("button", { name: "查看帆船赛 4K 原图" }).click();
-  await page.getByRole("link", { name: "收藏这句" }).click();
+  await pickHallExhibit(page, /帆船赛/);
+  await page.getByRole("button", { name: "放大原图" }).click();
+  await page.getByRole("link", { name: "摘录配诗" }).click();
   await expect(page).toHaveURL(/\/library\/clippings\?from=verse$/);
   await expect(form.getByLabel("句子")).toHaveValue("潮平两岸阔，风正一帆悬。");
   await expect(form.getByLabel(/出处/)).toHaveValue("王湾《次北固山下》");
   await form.getByRole("button", { name: "存下这句" }).click();
   await expect(page.getByRole("blockquote")).toHaveCount(2);
   await page.goto("/");
+  await page.getByRole("button", { name: "记一笔", exact: true }).click();
   await page.getByRole("button", { name: "完整编辑器", exact: true }).click();
   await expect(page.getByLabel("笔记标题")).toBeVisible();
   await expect(
@@ -286,8 +288,9 @@ test("mobile clipping, private collection and collecting the featured verse", as
   await page.goto("/library");
   await page.getByRole("button", { name: "退出" }).click();
   await page.goto("/");
-  await page.getByRole("button", { name: "查看帆船赛 4K 原图" }).click();
-  await page.getByRole("link", { name: "收藏这句" }).click();
+  await pickHallExhibit(page, /帆船赛/);
+  await page.getByRole("button", { name: "放大原图" }).click();
+  await page.getByRole("link", { name: "摘录配诗" }).click();
   await expect(page).toHaveURL(
     (url) =>
       url.pathname === "/login" &&
@@ -349,8 +352,9 @@ test("homepage capture carries guest text through login, survives a failed save,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#desk");
-  const desk = page.locator("#desk");
+  await page.goto("/");
+  await page.getByRole("button", { name: "记一笔", exact: true }).click();
+  const desk = page.getByRole("dialog", { name: "随手记一笔" });
   const body = desk.getByRole("textbox", { name: "快记正文" });
   await expect(page.locator(".night-hall")).toHaveAttribute(
     "data-phase",
@@ -462,7 +466,7 @@ test("exhibits expose real reading links for notes", async ({ page }) => {
   await expect(page.locator("article h1")).toBeVisible();
 });
 
-test("the hall leads to the writing desk, public collection and recent notes", async ({
+test("keyboard access to quick capture and the public collection from the hall", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 830 });
@@ -470,28 +474,14 @@ test("the hall leads to the writing desk, public collection and recent notes", a
   await page.goto("/");
   const hall = page.locator(".night-hall");
   await expect(hall).toHaveAttribute("data-phase", "hall");
-  await hall.getByRole("link", { name: "往下，写一笔" }).click();
-  await expect(page).toHaveURL(/#desk$/);
-  const desk = page.locator("#desk");
+  await page.getByRole("button", { name: "记一笔", exact: true }).click();
   await expect(
-    desk.getByRole("heading", { name: /潮平两岸阔/ }),
+    page
+      .getByRole("dialog", { name: "随手记一笔" })
+      .getByRole("textbox", { name: "快记正文" }),
   ).toBeInViewport();
-  await expect(
-    desk.getByRole("textbox", { name: "快记正文" }),
-  ).toBeInViewport();
-  const catalogue = page.locator("#catalogue");
-  await expect(
-    catalogue.getByRole("heading", { name: "公共馆藏" }),
-  ).toBeVisible();
-  await expect(
-    catalogue.getByRole("link", { name: "阅读《如何记录一株植物》" }),
-  ).toBeVisible();
-  await catalogue.getByRole("button", { name: "目录", exact: true }).click();
-  await expect(catalogue.locator(".arc-wall")).toHaveAttribute(
-    "data-view",
-    "list",
-  );
-  await hall.scrollIntoViewIfNeeded();
+  await page.keyboard.press("Escape");
+  await hall.getByRole("button", { name: /馆藏索引/ }).click();
   const book = hall.getByRole("button", { name: /天体与尺度/ });
   await book.focus();
   await page.keyboard.press("Enter");

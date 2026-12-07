@@ -65,7 +65,7 @@ export function Capture({
     return () => window.removeEventListener("desk:focus", focus);
   }, []);
   useEffect(() => {
-    if (!inline || !viewer) return;
+    if (!viewer) return;
     const timer = window.setTimeout(() => {
       const url = new URL(location.href),
         token = url.searchParams.get("capture");
@@ -79,8 +79,10 @@ export function Capture({
             typeof data.clip === "string" &&
             typeof data.source === "string" &&
             ["note", "clip"].includes(data.tab)
-          )
+          ) {
             setDraft(data);
+            if (!inline) editor.current?.closest("dialog")?.showModal();
+          }
           sessionStorage.removeItem(handoff + token);
           editor.current?.focus();
         }
@@ -101,6 +103,7 @@ export function Capture({
       say("浏览器暂时无法保留输入，复制文字后再登录。");
       return;
     }
+    close?.();
     router.push("/login?next=" + encodeURIComponent("/?capture=" + token));
   }
   function requestId(mode: CaptureTab) {
@@ -243,6 +246,8 @@ export function Capture({
               if (draft.note.trim()) {
                 e.preventDefault();
                 void save(true);
+              } else {
+                close?.();
               }
             }}
           >

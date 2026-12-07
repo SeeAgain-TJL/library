@@ -61,13 +61,13 @@ export default function PlateViewer({
           <h2 id="plate-title">{plate.title}</h2>
         </div>
         <div className="plate-tools">
-          {minimal && (
+          {(minimal || plate.file === "regatta") && (
             <Link
               className="collect-verse"
               href="/library/clippings?from=verse"
               onClick={onClose}
             >
-              收藏这句
+              {minimal ? "收藏这句" : "摘录配诗"}
             </Link>
           )}
           <button onClick={() => setZoom(!zoom)} aria-pressed={zoom}>
