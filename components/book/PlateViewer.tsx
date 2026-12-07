@@ -125,7 +125,6 @@ export default function PlateViewer({
         <footer>
           <strong>{plate.spot}</strong>
           <p>{plate.observation}</p>
-          <small>{plate.credit}</small>
           {studyHref && (
             <Link className="study-link" href={studyHref} onClick={onClose}>
               读这篇观察手记 ↗

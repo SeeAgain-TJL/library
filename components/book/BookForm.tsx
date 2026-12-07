@@ -8,9 +8,8 @@ import { Cover } from "./Cover";
 import { uploadFile } from "@/components/ui/Upload";
 import { editPath } from "@/lib/routes";
 import {
-  landscapes,
+  jacketGroups,
   landscapeNames,
-  landscapeUrl,
   naturalJacket,
   type Landscape,
 } from "@/lib/landscapes";
@@ -27,6 +26,9 @@ export default function BookForm({
     [style, setChoice] = useState<Landscape>(
       book ? naturalJacket(book.coverStyle, book.title) : initialStyle,
     );
+  const [group, setGroup] = useState(() =>
+    jacketGroups.findIndex((g) => g.keys.some((key) => key === style)),
+  );
   const [cover, setCover] = useState(book?.coverUrl ?? null),
     [asset, setAsset] = useState<string | null | undefined>(undefined);
   const [busy, setBusy] = useState<"save" | "upload" | null>(null),
@@ -93,15 +95,30 @@ export default function BookForm({
         </label>
         <fieldset className="jacket-picker" disabled={!!busy}>
           <legend>封面</legend>
-          <div className="jacket-options">
-            {landscapes.map((key) => (
+          <div className="jacket-filters" role="group" aria-label="封面分类">
+            {jacketGroups.map(({ name }, i) => (
+              <button
+                type="button"
+                key={name}
+                aria-pressed={group === i}
+                onClick={() => setGroup(i)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="jacket-options" key={group}>
+            {jacketGroups[group].keys.map((key, i) => (
               <button
                 type="button"
                 key={key}
                 aria-label={landscapeNames[key]}
                 title={landscapeNames[key]}
                 aria-pressed={!cover && key === style}
-                style={{ backgroundImage: `url(${landscapeUrl(key)})` }}
+                style={{
+                  backgroundImage: `url(/art/landscapes/sheet-${group}.webp)`,
+                  backgroundPosition: `${(i % 6) * 20}% ${i < 6 ? 0 : 100}%`,
+                }}
                 onClick={() => {
                   setChoice(key);
                   setCover(null);
@@ -139,13 +156,6 @@ export default function BookForm({
                 }}
               />
             </label>
-            <a
-              href="/art/landscapes/CREDITS.txt"
-              target="_blank"
-              rel="noopener"
-            >
-              摄影署名
-            </a>
           </div>
         </fieldset>
         <label>

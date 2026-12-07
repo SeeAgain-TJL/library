@@ -97,7 +97,6 @@ body::before {
 .avatar-chip,
 .tool-x,
 .save-slip,
-.finder-jump,
 .capture-tabs button,
 .paper-tools button {
   display: inline-flex;
@@ -141,13 +140,6 @@ body::before {
   min-height: 40px;
   padding: 0 12px;
   color: #405a6b;
-}
-.search-trigger kbd {
-  font: 12px var(--mono);
-  border: 1px solid #bfccce;
-  border-radius: 4px;
-  padding: 2px 5px;
-  background: white;
 }
 .me {
   display: flex;
@@ -709,10 +701,6 @@ body::before {
   max-width: 50ch;
   color: var(--muted);
 }
-.finder-jump {
-  margin-top: 9px;
-  color: var(--accent);
-}
 .fx-layer,
 .spark {
   position: fixed;
@@ -775,8 +763,7 @@ body::before {
   }
 }
 @media (max-width: 960px) {
-  .search-trigger-text,
-  .search-trigger kbd {
+  .search-trigger-text {
     display: none;
   }
   .search-trigger {
@@ -995,10 +982,6 @@ body::before {
 .topbar .search-trigger:hover {
   background: var(--surface);
 }
-.topbar .search-trigger kbd {
-  border-color: #ccd4c8;
-  background: #fbfbf5;
-}
 @media (min-width: 961px) {
   .topbar[data-room-search] .search-trigger {
     flex: 0 1 clamp(200px, 23vw, 310px);
@@ -1018,9 +1001,6 @@ body::before {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .topbar[data-room-search] .search-trigger kbd {
-    margin-left: auto;
   }
   .topbar[data-room-search] .search-trigger:is(:hover, :focus-visible) {
     border-color: #50768b85;
@@ -1212,7 +1192,8 @@ body:has(.studio-desk) .topbar .capture-trigger {
 /* Lake glass. A translucent blue surface with solid ink even over light jackets. */
 .desk-dialog.search-dialog {
   width: min(608px, calc(100vw - 28px));
-  max-height: min(82dvh, 680px);
+  max-height: min(72dvh, 680px);
+  margin: clamp(70px, 14dvh, 160px) auto auto;
   padding: 0;
   color-scheme: light;
   color: var(--ink);
@@ -1231,7 +1212,7 @@ body:has(.studio-desk) .topbar .capture-trigger {
   backdrop-filter: blur(2px);
 }
 .search-dialog .finder {
-  padding: clamp(19px, 3vw, 30px);
+  padding: clamp(12px, 2vw, 18px);
   border: 0;
   background: transparent;
   color: inherit;
@@ -1242,10 +1223,22 @@ body:has(.studio-desk) .topbar .capture-trigger {
   justify-content: space-between;
   gap: 16px;
 }
-.search-dialog .finder h2 {
-  margin: 0;
-  font: 600 clamp(23px, 2.5vw, 30px)/1.3 var(--display);
-  color: var(--ink);
+body:has(.reader-space) .desk-dialog.search-dialog {
+  --accent: #264e45;
+  --ink: #1c3a34;
+  background: linear-gradient(125deg, #fbfbf6f5, #e6efe8f0);
+  border-color: #fafdf6;
+}
+body:has(.reader-space) .search-dialog .find-field:focus-within {
+  border-color: #708f80;
+  box-shadow: 0 0 0 3px #31574618;
+}
+body:has(.reader-space) .search-dialog :is(.tool-x, .find-field) {
+  background: #fffef9c9;
+  color: var(--accent);
+}
+body:has(.reader-space) .search-dialog input::placeholder {
+  color: #49655d;
 }
 .search-dialog .tool-x {
   width: 40px;
@@ -1259,7 +1252,9 @@ body:has(.studio-desk) .topbar .capture-trigger {
   background: #f6fbff;
 }
 .search-dialog .find-field {
-  margin-top: 16px;
+  margin-top: 0;
+  flex: 1;
+  min-width: 0;
   padding-inline: 15px;
   min-height: 54px;
   gap: 11px;
@@ -1312,68 +1307,13 @@ body:has(.studio-desk) .topbar .capture-trigger {
 .search-dialog .finder li em {
   color: #465f73;
 }
-.finder-seeds,
-.finder-keys,
-.finder-keys span {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.finder-seeds {
-  margin-top: 18px;
-  gap: 8px;
-}
-.finder-seeds > span {
-  margin-right: 3px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.finder-seeds button {
-  padding: 4px 14px;
-  min-height: 36px;
-  border: 1px solid #607f964a;
-  border-radius: 99px;
-  color: #284c65;
-  background: #eaf4f9a8;
-  cursor: pointer;
-}
-.finder-seeds button:hover {
-  background: #f7fbff;
-  border-color: #63839b;
-}
-.finder-keys {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #547b9440;
-  gap: 16px;
-  color: #415e73;
-  font-size: 12px;
-}
-.finder-keys span {
-  gap: 4px;
-}
-.finder-keys kbd {
-  font: 11px/1.35 var(--mono);
-  border: 1px solid #68879d66;
-  border-radius: 4px;
-  padding: 1px 4px;
-}
 .search-dialog :is(button, a):focus-visible {
   outline: 2px solid #29638b;
   outline-offset: 2px;
 }
-.search-dialog .finder-jump {
-  color: var(--accent);
-}
 @media (pointer: coarse) {
-  .finder-keys {
-    display: none;
-  }
-  .finder-seeds button,
   .search-dialog .tool-x {
     min-height: 44px;
-  }
-  .search-dialog .tool-x {
     min-width: 44px;
   }
 }

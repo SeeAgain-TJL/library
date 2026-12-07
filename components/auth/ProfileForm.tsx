@@ -74,14 +74,6 @@ export default function ProfileForm({
             查看公开主页 <ArrowUpRight size={15} />
           </Link>
         </div>
-        <a
-          className="photo-source"
-          href="/art/lake-at-dawn-credits.txt"
-          target="_blank"
-          rel="noopener"
-        >
-          摄影署名
-        </a>
       </div>
       <form
         className="folio-form profile-fields"

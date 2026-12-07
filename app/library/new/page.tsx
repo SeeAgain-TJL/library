@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { landscapes } from "@/lib/landscapes";
+import { jacketGroups } from "@/lib/landscapes";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import BookForm from "@/components/book/BookForm";
@@ -14,7 +14,11 @@ export default async function NewBook() {
           我的书房
         </Link>
         <h1>新建书籍</h1>
-        <BookForm initialStyle={landscapes[randomInt(landscapes.length)]} />
+        <BookForm
+          initialStyle={
+            jacketGroups[0].keys[randomInt(jacketGroups[0].keys.length)]
+          }
+        />
       </div>
     </div>
   );

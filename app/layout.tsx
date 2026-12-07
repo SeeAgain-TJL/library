@@ -26,6 +26,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await getCurrentUser();
   return (
     <html lang="zh-CN">
+      <head>
+        {[
+          "/art/CREDITS.txt",
+          "/art/landscapes/CREDITS.txt",
+          "/art/fuji-blue-hour-credits.txt",
+          "/art/lake-at-dawn-credits.txt",
+        ].map((href) => (
+          <link key={href} rel="license" href={href} type="text/plain" />
+        ))}
+      </head>
       <body>
         <a className="skip" href="#main">
           跳至正文

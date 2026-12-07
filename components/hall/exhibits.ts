@@ -82,7 +82,7 @@ export function buildExhibits(
       kind: "plate",
       title: p.title,
       kicker: `图版 · ${p.english}`,
-      byline: p.credit,
+      byline: "",
       line: clip(p.observation, 54),
       href: null,
       color: "#1d2a33",

@@ -299,22 +299,6 @@ export function NightHall({ exhibits }: { exhibits: Exhibit[] }) {
             </li>
           ))}
         </ol>
-        <a
-          className="hall-credits"
-          href="/art/landscapes/CREDITS.txt"
-          target="_blank"
-          rel="noopener"
-        >
-          封面摄影来源 ↗
-        </a>
-        <a
-          className="hall-credits"
-          href="/art/fuji-blue-hour-credits.txt"
-          target="_blank"
-          rel="noopener"
-        >
-          湖景摄影来源 ↗
-        </a>
       </nav>
 
       <div className="hall-rail" hidden={!ready || !open}>
@@ -334,7 +318,7 @@ export function NightHall({ exhibits }: { exhibits: Exhibit[] }) {
             >
               {current.title}
             </h2>
-            <p className="hall-byline">{current.byline}</p>
+            {current.byline && <p className="hall-byline">{current.byline}</p>}
             <p className="hall-line">“{current.line}”</p>
             <div className="hall-actions">
               {current.href ? (

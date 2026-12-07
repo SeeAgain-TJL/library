@@ -59,8 +59,23 @@ test("bookcase and private notebook work on desktop and mobile", async ({
   await expect(page.getByText("书架还是空的。")).toBeVisible();
   await page.getByRole("link", { name: "装订新书", exact: true }).click();
   await page.getByLabel("书名", { exact: true }).fill("山川手记");
+  const picker = page.locator(".jacket-picker");
+  for (const name of ["山川", "四季", "动物"]) {
+    await picker.getByRole("button", { name, exact: true }).click();
+    await expect(picker.locator(".jacket-options button")).toHaveCount(12);
+  }
+  await picker.getByRole("button", { name: "赤狐", exact: true }).click();
+  await expect(page.locator(".proof .book-object")).toHaveAttribute(
+    "data-style",
+    "fox",
+  );
   await page.getByRole("button", { name: "创建书籍" }).click();
   await expect(page.getByRole("heading", { name: "山川手记" })).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".book-heading .book-object")).toHaveAttribute(
+    "data-style",
+    "fox",
+  );
   await page.goto("/library");
   await page.getByRole("button", { name: "写笔记", exact: true }).click();
   await expect(page.getByLabel("笔记标题")).toBeVisible();
@@ -79,23 +94,22 @@ test("bookcase and private notebook work on desktop and mobile", async ({
     ).toBeVisible();
   }
   const checkRoomChrome = async (width: number) => {
-    const credit = page.getByRole("link", { name: "查看背景摄影署名" });
-    await expect(credit).toBeVisible();
-    await expect(
-      page.locator(".space-cover").getByText("摄影署名", { exact: false }),
-    ).toHaveCount(0);
+    await expect(page.locator('a[href*="credits" i]')).toHaveCount(0);
+    await expect(page.getByText(/摄影署名|封面来源|匿名摄影/)).toHaveCount(0);
     const search = page
       .locator(".topbar")
-      .getByRole("button", { name: "搜索笔记、书和句子" });
+      .getByRole("button", { name: "搜索", exact: true });
     if (width > 960) {
       await expect(search).toBeVisible();
+      await expect(search).toHaveText("搜索");
       const size = await search.boundingBox();
       expect(size?.width).toBeGreaterThan(180);
       expect(size?.height).toBeGreaterThanOrEqual(44);
       await search.click();
       await expect(
-        page.getByRole("searchbox", { name: "搜索书籍与笔记" }),
-      ).toBeVisible();
+        page.getByRole("searchbox", { name: "搜索", exact: true }),
+      ).toHaveAttribute("placeholder", "搜索");
+      await expect(page.locator(".finder")).toHaveText("");
       await page.keyboard.press("Escape");
     } else {
       await expect(search).toBeHidden();

@@ -40,7 +40,7 @@ export async function loadArt(exhibits: Exhibit[]): Promise<Art> {
       if (image) art.mural = image;
     }),
     ...Array.from(
-      new Set(exhibits.map((_, i) => jacketSrc(i))),
+      new Set(exhibits.flatMap((ex, i) => (ex.cover ? [] : [jacketSrc(i)]))),
       async (src) => {
         const image = await loadImage(src);
         if (image) art.jackets.set(src, image);
@@ -809,6 +809,7 @@ function paintWallCover(
       ink,
     ),
   );
+  if (!ex.byline) return;
   tint(c, "#ecd8ae", 0.9, left, h - 47, 26, 2);
   const byFont = "15px " + KAI;
   c.font = byFont;

@@ -65,9 +65,7 @@ test("login and registration keep the landscape free of captions", async ({
   const photo = card.getByRole("img", { name: /富士山/ });
   await expect(photo).toBeVisible();
   await expect(photo).toBeEmpty();
-  await expect(
-    card.getByRole("link", { name: /照片的署名与授权/ }),
-  ).toHaveAttribute("href", "/art/fuji-blue-hour-credits.txt");
+  await expect(page.locator('a[href*="credits" i]')).toHaveCount(0);
   await expect(card.getByText(/继续上次的阅读/)).toHaveCount(0);
   const login = await card.boundingBox();
   await card.getByRole("link", { name: "注册书房" }).click();

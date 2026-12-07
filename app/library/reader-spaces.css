@@ -99,8 +99,7 @@ body:has(.reader-space) .topnav-pill {
     .folio-back,
     .study-meta a,
     .profile-back,
-    .profile-id a,
-    .folio-end a
+    .profile-id a
   ) {
   display: inline-flex;
   justify-content: center;
@@ -170,21 +169,6 @@ body:has(.reader-space) .topnav-pill {
 .reader-space a.folio-btn.glass:hover {
   background: #f9fff028;
 }
-.folio-end {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  color: var(--dim);
-  font-size: 12px;
-  padding-block: 14px;
-}
-.folio-end a {
-  min-height: 40px;
-}
-.study-room .folio-end {
-  justify-content: flex-end;
-}
-.folio-end a:hover,
 .folio-back:hover,
 .profile-id a:hover {
   text-decoration: underline;
@@ -533,26 +517,43 @@ body:has(.reader-space) .topnav-pill {
 }
 /* A compact writing sheet beside a chronological stream, never a tall empty spread. */
 .clip-room {
+  --skyline: clamp(310px, 27.9vw, 510px);
+  --ink: #213e49;
+  --forest: #2c5057;
+  --dim: #556b72;
+  --rule: #324f5e26;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(140deg, #ecf0f4 18%, #f6f1ef 80%, #f8f4ee);
+}
+.clip-room::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: var(--skyline);
   background:
-    linear-gradient(155deg, #0f271f9c, #15372d61 56%, #11322987) fixed,
-    url("/art/bamboo-grove.webp") center 48% / cover fixed;
+    linear-gradient(90deg, #eff3fb9c, transparent 46%),
+    url("/art/spring-lake.webp") center 40% / cover;
+  mask-image: linear-gradient(black 45%, #000e 57%, transparent 100%);
 }
 .clip-room .room-desk {
-  padding-block: clamp(25px, 4vh, 58px) 16px;
+  padding-bottom: clamp(30px, 6vh, 85px);
 }
 .clip-cover {
+  min-height: clamp(180px, 15.7vw, 286px);
   display: flex;
   align-items: baseline;
   gap: 20px;
-  color: white;
-  margin: 0 0 28px;
-  text-shadow: 0 1px 12px #10281fd9;
+  padding-top: clamp(54px, 5.3vw, 100px);
+  color: #203b4a;
 }
 .clip-privacy {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
+  color: #314c5a;
 }
 .clip-layout {
   display: grid;
@@ -567,17 +568,17 @@ body:has(.reader-space) .topnav-pill {
 .clip-compose,
 .clip-collection {
   min-width: 0;
-  background: #fcfbf4;
-  border: 1px solid #fffeef8c;
+  background: #fffefb;
+  border: 1px solid #fffcf7;
   border-radius: 22px;
   padding: clamp(22px, 2.7vw, 44px);
-  box-shadow: 0 12px 40px -13px #082a2266;
+  box-shadow: 0 17px 42px -22px #334c6e55;
 }
 .clip-compose {
   position: sticky;
   top: 24px;
   scroll-margin-top: 24px;
-  background: linear-gradient(140deg, #fffef7, #f5f2e6);
+  background: linear-gradient(135deg, #fffefa, #faf7f1);
 }
 @media (max-height: 620px) {
   .clip-compose {
@@ -589,7 +590,7 @@ body:has(.reader-space) .topnav-pill {
   box-shadow:
     0 3px 0 -1px #e3e1d5,
     0 7px 0 -3px #fffdf4,
-    0 18px 40px -14px #082a227a;
+    0 18px 40px -18px #334c6e42;
 }
 .clip-collection::before {
   content: "";
@@ -598,7 +599,7 @@ body:has(.reader-space) .topnav-pill {
   right: clamp(25px, 3vw, 49px);
   width: 21px;
   height: 48px;
-  background: linear-gradient(90deg, #ac6741, #c78150 22%, #b56639);
+  background: linear-gradient(90deg, #a05758, #cc8580 25%, #bd716e);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
 }
 .clip-collection:has(.clip-section-head a)::before {
@@ -729,17 +730,6 @@ body:has(.reader-space) .topnav-pill {
   gap: 22px;
   padding: 14px 0;
 }
-.clip-room .folio-end {
-  justify-content: flex-end;
-}
-.clip-room .folio-end a {
-  margin: 0;
-  padding: 0 12px;
-  min-height: 32px;
-  color: white;
-  background: #14382fc9;
-  border-radius: 18px;
-}
 .clip-empty {
   margin: 0;
   padding: 24px 0 6px;
@@ -847,10 +837,6 @@ body:has(.reader-space) .topnav-pill {
 .jacket-source label:focus-within {
   outline: 3px solid #d4a753;
   outline-offset: 4px;
-}
-.photo-source {
-  font-size: 12px;
-  color: #e1e9e0;
 }
 .folio-form {
   display: grid;
@@ -960,6 +946,32 @@ body:has(.reader-space) .topnav-pill {
   border: 0;
   margin: 0;
   min-width: 0;
+  position: relative;
+}
+.jacket-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: -32px;
+  margin-bottom: 13px;
+}
+.jacket-filters button {
+  border: 0;
+  padding: 6px 14px;
+  font-size: 14px;
+  min-height: 36px;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--dim);
+}
+.jacket-filters button:hover {
+  background: #305c4510;
+}
+.jacket-filters button[aria-pressed="true"] {
+  background: #294d44;
+  color: #fffef9;
+  box-shadow: 0 3px 6px -3px #183e3740;
 }
 .jacket-options {
   display: grid;
@@ -968,15 +980,15 @@ body:has(.reader-space) .topnav-pill {
   margin-block: 10px;
 }
 .jacket-options button {
-  display: grid;
-  place-items: center;
+  position: relative;
   padding: 0;
   border: 0;
   border-radius: 7px;
   box-shadow: inset 0 0 0 1px #13322a29;
-  aspect-ratio: 0.92;
-  background-size: cover;
-  background-position: center;
+  aspect-ratio: 184/216;
+  background-size: 600% 200%;
+  background-repeat: no-repeat;
+  background-color: #d9e1db;
   color: white;
 }
 .jacket-options button[aria-pressed="true"] {
@@ -984,9 +996,15 @@ body:has(.reader-space) .topnav-pill {
   outline-offset: 3px;
 }
 .jacket-options svg {
-  width: 26px;
-  height: 26px;
-  padding: 4px;
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: clamp(15px, 3.8vw, 19px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 2px;
+  box-shadow: 0 0 0 1px #fffc;
+  stroke-width: 2.5;
   border-radius: 50%;
   background: var(--forest);
 }
@@ -1002,10 +1020,6 @@ body:has(.reader-space) .topnav-pill {
   align-items: center;
   font-size: 14px;
   min-height: 40px;
-}
-.jacket-source a {
-  color: var(--dim);
-  font-size: 12px;
 }
 .reader-space :is(.book-options, .book-settings) summary {
   display: flex;
@@ -1242,6 +1256,7 @@ body:has(.reader-space) .topnav-pill {
       .folio-btn,
       .folio-icon,
       .delete-entry,
+      .jacket-filters button,
       .jacket-options button,
       .recent-note-row strong svg,
       .profile-face i,
@@ -1289,6 +1304,15 @@ body:has(.reader-space) .topnav-pill {
   }
   .study-room .print-rail .edition-object .book-object {
     transition: transform 0.46s cubic-bezier(0.22, 0.64, 0.32, 1);
+  }
+  .jacket-options {
+    animation: sheet-show 0.24s ease-out;
+  }
+  @keyframes sheet-show {
+    from {
+      opacity: 0.7;
+      transform: translateY(3px);
+    }
   }
   .jacket-options button:not([aria-pressed="true"]):hover {
     box-shadow: 0 4px 12px #1d343b3b;
@@ -1342,8 +1366,18 @@ body:has(.reader-space) .topnav-pill {
     position: static;
   }
   .clip-room {
-    background-attachment: scroll;
-    background-size: cover;
+    --skyline: clamp(252px, 55vw, 340px);
+  }
+  .clip-room::before {
+    background:
+      linear-gradient(135deg, #f9f6f7a1, transparent 55%),
+      url("/art/spring-lake-mobile.webp") 44% 43% / cover;
+    mask-image: linear-gradient(black 47%, transparent 100%);
+  }
+  .clip-cover {
+    min-height: clamp(156px, 29vw, 217px);
+    padding-top: 35px;
+    gap: 12px;
   }
   .clip-room .clipping-form textarea {
     min-height: 116px;
@@ -1440,16 +1474,16 @@ body:has(.reader-space) .topnav-pill {
     width: 36px;
   }
   .clip-cover {
-    margin-bottom: 19px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
   .clip-compose,
   .clip-collection {
     border-radius: 16px;
     padding: 20px;
   }
-  .clip-room .room-desk {
-    padding-top: 20px;
-  }
+
   .profile-window {
     grid-template-columns: minmax(0, 1fr);
     border-radius: 18px;
@@ -1477,11 +1511,6 @@ body:has(.reader-space) .topnav-pill {
     width: 27px;
     height: 27px;
   }
-  .profile-view .photo-source {
-    position: absolute;
-    right: 20px;
-    top: 28px;
-  }
   .profile-fields {
     padding: 22px;
     gap: 15px;
@@ -1491,6 +1520,10 @@ body:has(.reader-space) .topnav-pill {
   }
   .reader-space .profile-fields h1 {
     font-size: 27px;
+  }
+  .jacket-filters button {
+    padding-inline: 11px;
+    min-height: 40px;
   }
   .jacket-options {
     gap: 9px;

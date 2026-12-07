@@ -71,19 +71,6 @@ export default async function Library() {
           </aside>
         )}
       </div>
-      <div className="folio-width folio-end">
-        <a
-          href="/art/lake-at-dawn-credits.txt"
-          aria-label="查看背景摄影署名"
-          target="_blank"
-          rel="noopener"
-        >
-          摄影署名
-        </a>
-        <a href="/art/landscapes/CREDITS.txt" target="_blank" rel="noopener">
-          封面来源
-        </a>
-      </div>
     </div>
   );
 }

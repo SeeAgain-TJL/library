@@ -23,9 +23,7 @@ export default function StudyPlate({ plate }: { plate: Plate }) {
           <Expand size={16} /> 细看图版
         </span>
       </button>
-      <figcaption>
-        {plate.title} · {plate.credit}
-      </figcaption>
+      <figcaption>{plate.title}</figcaption>
       {open && (
         <PlateViewer
           plate={plate}

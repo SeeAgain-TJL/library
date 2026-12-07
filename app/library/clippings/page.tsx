@@ -97,16 +97,6 @@ export default async function Clippings({
             )}
           </section>
         </div>
-        <footer className="folio-end">
-          <a
-            href="/art/bamboo-credits.txt"
-            aria-label="查看背景摄影署名"
-            target="_blank"
-            rel="noopener"
-          >
-            摄影署名
-          </a>
-        </footer>
       </div>
     </div>
   );

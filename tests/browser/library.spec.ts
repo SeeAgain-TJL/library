@@ -30,7 +30,7 @@ test("responsive exhibit gallery, search and book opening", async ({
   await expect(page.getByRole("heading", { name: "天体与尺度" })).toBeVisible();
   await page.goto("/");
   await page.getByRole("button", { name: "搜索", exact: true }).click();
-  await page.getByRole("searchbox", { name: "搜索书籍与笔记" }).fill("负形");
+  await page.getByRole("searchbox", { name: "搜索", exact: true }).fill("负形");
   await page
     .getByRole("dialog", { name: "搜索记录" })
     .getByRole("link", { name: /用负形画一扇窗/ })

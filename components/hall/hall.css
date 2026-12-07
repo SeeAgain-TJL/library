@@ -90,10 +90,6 @@ body:has(.night-hall) .search-trigger {
   color: var(--ink);
   backdrop-filter: blur(10px);
 }
-body:has(.night-hall) .search-trigger kbd {
-  background: transparent;
-  border-color: #446b8640;
-}
 @media (min-width: 961px) {
   body:has(.night-hall) .topnav {
     flex: 0 0 auto;
@@ -124,9 +120,6 @@ body:has(.night-hall) .search-trigger kbd {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  body:has(.night-hall) .search-trigger kbd {
-    margin-left: auto;
   }
   body:has(.night-hall) .topbar .sticker {
     flex-shrink: 0;
@@ -454,13 +447,6 @@ body:has(.night-hall) .signout {
 .hall-flat-wall strong {
   overflow-wrap: anywhere;
 }
-.hall-credits {
-  display: block;
-  padding: 12px 5px 4px;
-  color: #3e6079;
-  text-decoration: underline;
-  font: 12px var(--hall-serif);
-}
 body:has(.night-hall) .topbar .login-link {
   background: var(--accent);
   color: #fffef3;
@@ -667,11 +653,6 @@ body:has(.night-hall:is([data-phase="boot"], [data-phase="intro"]))
   border-radius: 5px;
   min-height: 40px;
 }
-.hall-index .hall-credits {
-  display: inline-block;
-  margin-right: 8px;
-  text-underline-offset: 3px;
-}
 @media (pointer: coarse) {
   .hall-tools button,
   .hall-index button {
@@ -694,7 +675,12 @@ body:has(.night-hall) > .foot {
 .hall-poster {
   z-index: 1;
   pointer-events: none;
-  background: repeating-radial-gradient(ellipse at 50% 54%, #233533 0 14px, #59605a 15px, #233533 17px 44px);
+  background: repeating-radial-gradient(
+    ellipse at 50% 54%,
+    #233533 0 14px,
+    #59605a 15px,
+    #233533 17px 44px
+  );
 }
 .hall-poster img {
   object-fit: cover;

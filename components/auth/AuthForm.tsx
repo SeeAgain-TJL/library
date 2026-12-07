@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Eye, EyeOff, Info } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import "./auth-pass.css";
 
@@ -93,20 +93,11 @@ export default function AuthForm({
       <div
         className="grove-pass-art"
         role="img"
-        aria-label="富士山与河口湖日出摄影"
+        aria-label="富士山与河口湖日出"
       />
       <section className="grove-pass-panel">
         <header className="grove-pass-heading">
           <h1>{register ? "注册书房" : "登录书房"}</h1>
-          <a
-            className="grove-photo-info"
-            href="/art/fuji-blue-hour-credits.txt"
-            target="_blank"
-            rel="noopener"
-            aria-label="查看照片的署名与授权（在新窗口打开）"
-          >
-            <Info size={16} aria-hidden="true" />
-          </a>
         </header>
         <nav className="grove-tabs" aria-label="读者账号">
           <Link
