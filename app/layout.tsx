@@ -8,6 +8,7 @@ import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
 import "./globals.css";
 import "./journal.css";
 import "./reading-room.css";
+import { isOperator } from "@/lib/auth/operator";
 import { getCurrentUser } from "@/lib/auth/session";
 import "./studio.css";
 import { TopBar } from "@/components/shell/TopBar";
@@ -43,7 +44,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <TopBar
           viewer={
             user
-              ? { name: user.name, username: user.username, image: user.image }
+              ? {
+                  operator: isOperator(user.id),
+                  name: user.name,
+                  username: user.username,
+                  image: user.image,
+                }
               : null
           }
         />

@@ -30,11 +30,13 @@ export default function AuthForm({
     const form = new FormData(e.currentTarget);
     const account = String(form.get("account") ?? "").trim(),
       password = String(form.get("password") ?? "");
+    const isAdmin = !register && account.toLowerCase() === "admin";
     const isEmail = account.includes("@");
     const canonicalPhone = account
       .replace(/[\s-]/g, "")
       .replace(/^(?:\+86|0086)/, "");
     if (
+      !isAdmin &&
       !(isEmail
         ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account)
         : /^1[3-9]\d{9}$/.test(canonicalPhone))
@@ -54,7 +56,14 @@ export default function AuthForm({
     setError("");
     try {
       let status: number;
-      if (isEmail) {
+      if (isAdmin) {
+        const response = await authClient.signIn.username({
+          username: "admin",
+          password,
+          rememberMe: false,
+        });
+        status = response.error?.status ?? 200;
+      } else if (isEmail) {
         const body = { email: account, password };
         const response = register
           ? await authClient.signUp.email({ ...body, name: "新读者" })
@@ -72,7 +81,7 @@ export default function AuthForm({
         status = response.status;
       }
       if (status >= 200 && status < 300) {
-        location.assign(dest);
+        location.assign(isAdmin ? "/admin" : dest);
         return;
       }
       setError(
@@ -127,7 +136,7 @@ export default function AuthForm({
           }}
         >
           <label className="grove-field" htmlFor="reader-account">
-            邮箱或手机号
+            {register ? "邮箱或手机号" : "邮箱或手机号 / 账号"}
             <input
               id="reader-account"
               name="account"
@@ -137,7 +146,9 @@ export default function AuthForm({
               spellCheck={false}
               maxLength={254}
               required
-              placeholder="邮箱 / 中国大陆手机号"
+              placeholder={
+                register ? "邮箱 / 中国大陆手机号" : "邮箱 / 手机号 / 账号"
+              }
             />
           </label>
           <div className="grove-field">

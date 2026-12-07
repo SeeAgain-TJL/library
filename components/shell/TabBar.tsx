@@ -8,6 +8,7 @@ import { openCapture, openSearch } from "@/lib/client/bus";
 /** Thumb-reach navigation for phones. The centre button opens the capture sheet. */
 export function TabBar() {
   const path = usePathname();
+  if (path === "/admin") return null;
   if (/^\/library\/books\/[^/]+\/notes\//.test(path)) return null;
   const tabs = [
     { href: "/", label: "首页", Icon: Home, active: path === "/" },

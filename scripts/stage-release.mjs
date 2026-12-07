@@ -37,6 +37,10 @@ for (const name of ["public", "drizzle", "deploy"]) {
 cpSync(".next/static", join(target, ".next/static"), { recursive: true });
 mkdirSync(join(target, "scripts"));
 copyFileSync("scripts/migrate.mjs", join(target, "scripts/migrate.mjs"));
+copyFileSync(
+  "scripts/create-admin.mjs",
+  join(target, "scripts/create-admin.mjs"),
+);
 copyFileSync("deploy/start.sh", join(target, "start.sh"));
 
 // Migration runs outside Next and requires Drizzle's package exports. The bundler

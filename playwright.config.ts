@@ -1,4 +1,6 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig } from "@playwright/test";
+process.env.E2E_OPERATOR_SECRET ??= randomBytes(20).toString("hex");
 export default defineConfig({
   testDir: "./tests/browser",
   workers: 1,

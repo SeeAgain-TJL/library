@@ -3,12 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowUpRight, PenLine, Search } from "lucide-react";
+import { ShieldCheck, ArrowUpRight, PenLine, Search } from "lucide-react";
 import { openCapture, openSearch } from "@/lib/client/bus";
 import { SignOut } from "@/components/auth/SignOut";
 import { MascotMark } from "@/components/ui/Mascot";
 
 export type Viewer = {
+  operator: boolean;
   name: string;
   username: string;
   image: string | null;
@@ -81,6 +82,21 @@ export function TopBar({ viewer }: { viewer: Viewer }) {
         </button>
         {viewer ? (
           <div className="me">
+            {viewer.operator &&
+              (path === "/admin" ? (
+                <Link className="operator-link" href="/library">
+                  书房
+                </Link>
+              ) : (
+                <Link
+                  className="operator-link"
+                  href="/admin"
+                  aria-label="管理后台"
+                  title="管理后台"
+                >
+                  <ShieldCheck size={20} />
+                </Link>
+              ))}
             <Link
               href="/library/settings"
               className="avatar-chip"

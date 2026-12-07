@@ -42,6 +42,19 @@ if (!standalone) {
   );
   if (seed.status !== 0) process.exit(1);
 }
+// Only the disposable browser-test database gets this random operator.
+if (!standalone && !smoke && process.env.E2E_OPERATOR_SECRET) {
+  const init = spawnSync(process.execPath, ["scripts/create-admin.mjs"], {
+    input: process.env.E2E_OPERATOR_SECRET,
+    encoding: "utf8",
+  });
+  if (init.status !== 0) throw Error(init.stderr);
+  for (const line of init.stdout.trim().split(/\r?\n/)) {
+    const [key, value] = line.split("=");
+    if (key === "LIBRARY_ADMIN_ID") process.env[key] = value;
+  }
+  delete process.env.E2E_OPERATOR_SECRET;
+}
 const runArgs = releaseLauncher
   ? ["./start.sh"]
   : standalone

@@ -32,8 +32,20 @@ function init() {
         },
       },
     },
+    rateLimit: { customRules: { "/sign-in/username": { window: 60, max: 6 } } },
     databaseHooks: {
       user: {
+        update: {
+          before: async (data) => {
+            // Reserve the operator handle on updates as well as on registration.
+            if (
+              "username" in data &&
+              typeof data.username === "string" &&
+              data.username.toLowerCase() === "admin"
+            )
+              throw new APIError("BAD_REQUEST", { message: "不能修改用户名" });
+          },
+        },
         create: {
           before: async (data) => {
             const phoneNumber = registeringPhone.getStore();
@@ -45,6 +57,11 @@ function init() {
                 typeof data.username === "string" &&
                 data.username) ||
               `reader_${randomUUID().replaceAll("-", "").slice(0, 18)}`;
+            if (
+              handle.toLowerCase() === "admin" ||
+              data.email.toLowerCase().endsWith("@admin.invalid")
+            )
+              throw new APIError("BAD_REQUEST", { message: "保留账号" });
             return {
               data: {
                 ...data,

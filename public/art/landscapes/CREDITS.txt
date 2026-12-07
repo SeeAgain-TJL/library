@@ -190,3 +190,4 @@ spring-lake.webp / spring-lake-mobile.webp：见 spring-fuji.webp。
 sheet-0.webp：alps、cloud-pines、peyto、glacier、dune、iceberg、pukaki、huangshan、fanal、coast、lake、lagoon（按行从左至右，对应上列同名照片）
 sheet-1.webp：spring-fuji、morning-grove、dolomites、emerald、lavender、amber、autumn、boardwalk、rose-ice、alpine-hut、aurora、starlake（按行从左至右，对应上列同名照片）
 sheet-2.webp：fox、stag、owl、puffin、polar-bear、kingfisher、elephant、snow-leopard、squirrel、penguin、egret、tiger（按行从左至右，对应上列同名照片）
+admin-dusk.webp：见 amber.webp（管理后台横幅）。

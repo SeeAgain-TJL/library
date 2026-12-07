@@ -27,6 +27,12 @@ npm run dev
 
 打开 [http://localhost:10001](http://localhost:10001)。`env:init` 会在首次运行时创建 `.env.local` 和随机认证密钥。配置项见 [.env.example](.env.example)。修改域名或端口时，把 `BETTER_AUTH_URL` 改为浏览器实际访问的来源。
 
+## 管理后台
+
+管理员使用账号 `admin` 登录后进入 `/admin`。可搜索用户、查看该用户的藏书，按可见范围筛选全站书籍。删除前会显示受影响的内容。点击后台页首的钥匙可修改密码。
+
+首次配置时，先迁移数据库，再向 `node scripts/create-admin.mjs` 的标准输入传入临时密码。脚本在 `DATABASE_PATH` 指向的数据库创建账号，并输出 `LIBRARY_ADMIN_ID`。将这行写入服务环境配置后重启。已有同名账号时脚本会停止。
+
 ## 技术与数据
 
 项目使用 Next.js、React、Three.js、Better Auth 和 SQLite。数据库默认保存在 `data/library.sqlite`，附件保存在 `storage/uploads/`。私有附件经过权限校验后才可读取。部署使用单实例和持久化磁盘，升级前一并备份数据库、附件和环境配置。

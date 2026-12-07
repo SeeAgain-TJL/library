@@ -1331,3 +1331,17 @@ body:has(.reader-space) .search-dialog input::placeholder {
     animation: none;
   }
 }
+.operator-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 40px;
+  color: #29544b;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.operator-link:hover {
+  background: #325a4d12;
+}
